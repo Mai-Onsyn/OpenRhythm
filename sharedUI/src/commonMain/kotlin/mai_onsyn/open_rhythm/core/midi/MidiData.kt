@@ -3,11 +3,12 @@ package mai_onsyn.open_rhythm.core.midi
 private val pitchNames = arrayOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 data class Note(
-    val pitch: Int,
-    val tick: Long,
-    val duration: Long,
-    val velocity: Int,
-    val channel: Int,
+    val pvc: Int,
+//    val pitch: Int,
+    val tick: Int,
+    val duration: Int,
+//    val velocity: Int,
+//    val channel: Int,
     var depth: UInt
 ) : Comparable<Note> {
     companion object {
@@ -16,7 +17,23 @@ data class Note(
             val octave = pitch / 12 - 1
             return "${pitchNames[pitchClass]}$octave"
         }
+
+        // 7 7 4
+        fun packValue(pitch: Int, velocity: Int, channel: Int): Int = (pitch shl 13) + (velocity shl 4) + channel
     }
+
+    val pitch: Int
+        get() = pvc shr 13 and 0x7F
+
+    val velocity: Int
+        get() = pvc shr 4 and 0x7F
+
+    val channel: Int
+        get() = pvc and 0xF
+
+    constructor(pitch: Int, tick: Int, duration: Int, velocity: Int, channel: Int, depth: UInt): this(
+        packValue(pitch, velocity, channel), tick, duration, depth
+    )
 
     override fun toString(): String = "Note(tick=$tick, pitch=${toString(pitch)}, duration=$duration, velocity=$velocity, channel=$channel)"
 

@@ -129,8 +129,8 @@ class MidiPlayer(var deviceOutput: MidiOutput?) {
                 val onMsg = createMidiMessage(MidiChannelStatus.NOTE_ON, note.channel, note.pitch, note.velocity)
                 val offMsg = createMidiMessage(MidiChannelStatus.NOTE_OFF, note.channel, note.pitch, 0)
 
-                eventList.add(ScheduledEvent(note.tick + note.duration, PRIORITY_NOTE_OFF, offMsg, "Off{$note}", note))
-                eventList.add(ScheduledEvent(note.tick, PRIORITY_NOTE_ON, onMsg, "On{$note}", note))
+                eventList.add(ScheduledEvent(note.tick + note.duration.toLong(), PRIORITY_NOTE_OFF, offMsg, "Off{$note}", note))
+                eventList.add(ScheduledEvent(note.tick.toLong(), PRIORITY_NOTE_ON, onMsg, "On{$note}", note))
             }
 
             for (event in track.controllerEvents) {

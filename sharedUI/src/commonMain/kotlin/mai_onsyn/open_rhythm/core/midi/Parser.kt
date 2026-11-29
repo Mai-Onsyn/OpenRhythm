@@ -263,7 +263,7 @@ fun parseMidi(name: String, bytes: List<Byte>, path: String? = null): Midi {
 //        val SOTR_START = Time.nanos
 //        group.noteEvents.sortWith(compareBy({ it.tick }, { it.on }))
 //        val SOTR_END_MERGE_START = Time.nanos
-        val notes = mergeToNoteList(group, ((ppq shl 2) shr (if (group.channel == 9) Global.settings.DrumNoteMiniumDuration else Global.settings.BasicNoteMiniumDuration)).toLong()
+        val notes = mergeToNoteList(group, ((ppq shl 2) shr (if (group.channel == 9) Global.settings.DrumNoteMiniumDuration else Global.settings.BasicNoteMiniumDuration))
         , counter)
 //        logDurations("build", listOf("sort", "merge"), SOTR_START, SOTR_END_MERGE_START, Time.nanos)
 
@@ -354,7 +354,7 @@ private fun assignDepth(tracks: List<MidiTrack>, count: UIntArray) {
     for (p in 127 downTo 0) if ( isBlackKey(p)) { base[p] = acc; acc += count[p] }
 
     val head = IntArray(tracks.size)                 // 每轨游标
-    val headTick = LongArray(tracks.size) { t -> tracks[t].notes.firstOrNull()?.tick ?: Long.MAX_VALUE }
+    val headTick = IntArray(tracks.size) { t -> tracks[t].notes.firstOrNull()?.tick ?: Int.MAX_VALUE }
 
     while (true) {
         val t = argMinTrack(headTick)      // 只看 headTick + 轨道号，线性扫描 T 个 long
@@ -362,13 +362,13 @@ private fun assignDepth(tracks: List<MidiTrack>, count: UIntArray) {
         val n = tracks[t].notes[head[t]]
         n.depth = base[n.pitch]++          // ← 唯一的赋值
         if (++head[t] < tracks[t].notes.size) headTick[t] = tracks[t].notes[head[t]].tick
-        else headTick[t] = Long.MAX_VALUE
+        else headTick[t] = Int.MAX_VALUE
     }
 }
 
-private fun argMinTrack(headTick: LongArray): Int {
+private fun argMinTrack(headTick: IntArray): Int {
     var best = -1
-    var bestTick = Long.MAX_VALUE
+    var bestTick = Int.MAX_VALUE
     for (t in headTick.indices) {
         val tick = headTick[t]
         if (tick < bestTick) {      // 严格小于 ⇒ 同 tick 时自然保留更小的 t
@@ -381,7 +381,7 @@ private fun argMinTrack(headTick: LongArray): Int {
 
 
 @OptIn(ExperimentalUnsignedTypes::class)
-private fun mergeToNoteList(group: NoteGroup, minDuration: Long, counter: UIntArray): MutableList<Note> {
+private fun mergeToNoteList(group: NoteGroup, minDuration: Int, counter: UIntArray): MutableList<Note> {
     val noteList = mutableListOf<Note>()
 
     // 为 128 个 MIDI 音高分别建立 FIFO 队列 (0..127)
@@ -399,12 +399,12 @@ private fun mergeToNoteList(group: NoteGroup, minDuration: Long, counter: UIntAr
             // Note OFF：弹出队列头部最早的 Note ON (FIFO)
             val pressEvent = noteActive[pitch].removeFirstOrNull()
             if (pressEvent != null) {
-                val duration = max((event.tick - pressEvent.tick).toLong(), minDuration)
+                val duration = max((event.tick - pressEvent.tick), minDuration)
                 if (duration > 0) {
                     noteList.add(
                         Note(
                             pitch,
-                            pressEvent.tick.toLong(),
+                            pressEvent.tick,
                             duration,
                             pressEvent.velocity,
                             group.channel,

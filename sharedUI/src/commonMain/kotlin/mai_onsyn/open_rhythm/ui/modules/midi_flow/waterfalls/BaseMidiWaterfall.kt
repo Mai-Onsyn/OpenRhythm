@@ -74,7 +74,7 @@ fun BaseMidiWaterfall(
         val result = mutableListOf<Long>()
         for (midiTrack in midi.tracks) {
             if (midiTrack.visible && midiTrack.enable)
-                result.add(midiTrack.notes.maxOfOrNull { it.duration } ?: 0)
+                result.add((midiTrack.notes.maxOfOrNull { it.duration } ?: 0).toLong())
             else result.add(0L)
         }
         result

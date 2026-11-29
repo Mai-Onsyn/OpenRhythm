@@ -191,12 +191,12 @@ class MidiPlayer2(
 
         for ((i, track) in midi.tracks.withIndex()) {
             if (!(config?.trackSettings[i]?.audible ?: true)) continue
-            if (enableNote) for ((pitch, tick, duration, velocity, channel) in track.notes) {
-                velocityCount[velocity] = (velocityCount[velocity] ?: 0) + 1
+            if (enableNote) for (n in track.notes) {
+                velocityCount[n.velocity] = (velocityCount[n.velocity] ?: 0) + 1
                 noteCount++
-                if (velocity >= velocityThreshold) {
-                    eventList.add(NoteEvent.noteOn(tick, pitch, velocity, channel))
-                    eventList.add(NoteEvent.noteOff(tick + duration, pitch, velocity, channel))
+                if (n.velocity >= velocityThreshold) {
+                    eventList.add(NoteEvent.noteOn(n.tick.toLong(), n.pitch, n.velocity, n.channel))
+                    eventList.add(NoteEvent.noteOff(n.tick + n.duration.toLong(), n.pitch, n.velocity, n.channel))
                 } else filteredCount++
             }
             val volume = config?.trackSettings[i]?.volume

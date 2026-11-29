@@ -40,6 +40,11 @@ void main() {
     shapeColor.rgb *= shapeColor.a;
     shapeColor *= coverage;
 
+//    float glowWidth = vSizePx.x * 0.3;
+//    float t = clamp(-distancePx / glowWidth, 0.0, 1.0);
+//    float glow = (1.0 - t) * (1.0 - t);
+//    shapeColor.rgb = mix(shapeColor.rgb, vec3(shapeColor.a), glow);
+
     if (coverage < 1.0) {
         #ifdef DRAW_SHADOW
         vec2 ps = vec2(

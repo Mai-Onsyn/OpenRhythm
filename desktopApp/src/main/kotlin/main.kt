@@ -6,6 +6,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import co.touchlab.kermit.Logger
@@ -27,9 +28,10 @@ fun main() {
 
     application {
         val pressedKey = remember { mutableSetOf<Key>() }
+        val windowState = rememberWindowState(width = 800.dp, height = 600.dp)
         Window(
             title = "Open Rhythm",
-            state = rememberWindowState(width = 800.dp, height = 600.dp),
+            state = windowState,
             onCloseRequest = {
                 Thread.sleep(10)
                 exitApplication()
@@ -40,6 +42,12 @@ fun main() {
                     if (!pressedKey.contains(it.key)) {
                         keyEventDispatcher?.push(it)
                         pressedKey.add(it.key)
+                    }
+
+                    if (it.key == Key.F11) {
+                        if (windowState.placement != WindowPlacement.Fullscreen)
+                            windowState.placement = WindowPlacement.Fullscreen
+                        else windowState.placement = WindowPlacement.Floating
                     }
                 } else if (it.type == KeyEventType.KeyUp) {
                     if (pressedKey.contains(it.key)) {

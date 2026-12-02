@@ -56,8 +56,8 @@ class MidiTest {
                     0.toByte()
                 )
 
-                val onTimeMs = midi.msAtTick(note.tick).toLong()
-                val offTimeMs = midi.msAtTick(note.tick + note.duration).toLong()
+                val onTimeMs = midi.msAtTick(note.tick.toLong()).toLong()
+                val offTimeMs = midi.msAtTick(note.tick + note.duration.toLong()).toLong()
 
                 events.add(ScheduledEvent(offTimeMs, 0, offMsg, "NoteOff ${Note.toString(note.pitch)}"))
                 events.add(ScheduledEvent(onTimeMs, 1, onMsg, "Note $note"))

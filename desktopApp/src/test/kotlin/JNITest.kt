@@ -7,6 +7,6 @@ class JNITest {
         System.loadLibrary("../jni/cmake-build-release/open_rhythm_jni")
 
         val midi = NativeUtils.parseMidiNative(byteArrayOf(0xC0.toByte()))
-        print(midi)
+        println(midi)
     }
 }

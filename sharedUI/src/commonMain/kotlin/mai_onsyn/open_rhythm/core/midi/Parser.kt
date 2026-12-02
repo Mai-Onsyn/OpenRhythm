@@ -1,11 +1,11 @@
 package mai_onsyn.open_rhythm.core.midi
 
+import androidx.compose.runtime.TestOnly
 import co.touchlab.kermit.Logger
 import dev.atsushieno.ktmidi.Midi1CompoundMessage
 import dev.atsushieno.ktmidi.Midi1Music
 import dev.atsushieno.ktmidi.read
 import mai_onsyn.open_rhythm.bridge.Global
-import mai_onsyn.open_rhythm.ui.utility.PriorityQueue
 import mai_onsyn.open_rhythm.ui.utility.isBlackKey
 import kotlin.math.max
 
@@ -249,7 +249,7 @@ fun parseMidi(name: String, bytes: List<Byte>, path: String? = null): Midi {
     val resultTrackList = mutableListOf<MidiTrack>()
     var firstTick = Int.MAX_VALUE
     var lastTick = 0
-    val counter = UIntArray(128)
+    val counter = IntArray(128)
     for (group in validTrackGroups) {
         val chunkStartTick = group.noteEvents.first().tick
         val chunkEndTick = group.noteEvents.last().tick
@@ -340,16 +340,9 @@ fun parseMidi(name: String, bytes: List<Byte>, path: String? = null): Midi {
 }
 
 
-data class NoteCursor(
-    val trackIndex: Int,
-    var noteIndex: Int
-)
-
-
-@OptIn(ExperimentalUnsignedTypes::class)
-private fun assignDepth(tracks: List<MidiTrack>, count: UIntArray) {
-    val base = UIntArray(128)
-    var acc = 0u
+private fun assignDepth(tracks: List<MidiTrack>, count: IntArray) {
+    val base = IntArray(128)
+    var acc = 0
     for (p in 127 downTo 0) if (!isBlackKey(p)) { base[p] = acc; acc += count[p] }
     for (p in 127 downTo 0) if ( isBlackKey(p)) { base[p] = acc; acc += count[p] }
 
@@ -380,8 +373,7 @@ private fun argMinTrack(headTick: IntArray): Int {
 }
 
 
-@OptIn(ExperimentalUnsignedTypes::class)
-private fun mergeToNoteList(group: NoteGroup, minDuration: Int, counter: UIntArray): MutableList<Note> {
+private fun mergeToNoteList(group: NoteGroup, minDuration: Int, counter: IntArray): MutableList<Note> {
     val noteList = mutableListOf<Note>()
 
     // 为 128 个 MIDI 音高分别建立 FIFO 队列 (0..127)
@@ -408,7 +400,7 @@ private fun mergeToNoteList(group: NoteGroup, minDuration: Int, counter: UIntArr
                             duration,
                             pressEvent.velocity,
                             group.channel,
-                            0u
+                            0
                         )
                     )
                 }
@@ -476,10 +468,10 @@ fun <A, B, C, K : Comparable<K>> Iterable<A>.mergeWith(
 //    return result
 //}
 
-fun MutableList<Note>.takeRange(range: IntRange): MutableList<Note> {
+fun MutableList<Note>.takeRange(range: IntRange): List<Note> {
     if (this.isEmpty()) return this
     if (this.first().tick >= range.first && this.last().tick <= range.last) {
-        return this
+        return this.flattenNotes()
     }
 
     // 第一个 >= range.first 的索引
@@ -491,7 +483,21 @@ fun MutableList<Note>.takeRange(range: IntRange): MutableList<Note> {
 
     if (start > end) return mutableListOf()
 
-    return this.subList(start, end + 1)
+    return this.subList(start, end + 1).flattenNotes()
+}
+
+@Deprecated("Test Only")
+private fun List<Note>.flattenNotes(): FlattenedNoteList {
+    val array = IntArray(size shl 2)
+    for (i in this.indices) {
+        val note = this[i]
+        val idx = (i shl 2)
+        array[idx] = note.pvc
+        array[idx + 1] = note.tick
+        array[idx + 2] = note.duration
+        array[idx + 3] = note.depth
+    }
+    return FlattenedNoteList(array)
 }
 
 private fun List<Note>.binarySearchLower(targetTick: Int): Int {

@@ -40,7 +40,7 @@ data class DrawableNote(
     val note: Note,
     val color: Color,
     val trackNum: Int,
-    val depth: UInt
+    val depth: Int
 ) : Comparable<DrawableNote> {
     override fun compareTo(other: DrawableNote): Int = depth.compareTo(other.depth)
 }

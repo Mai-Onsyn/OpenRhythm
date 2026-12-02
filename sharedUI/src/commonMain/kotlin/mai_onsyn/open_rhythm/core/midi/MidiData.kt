@@ -9,7 +9,7 @@ data class Note(
     val duration: Int,
 //    val velocity: Int,
 //    val channel: Int,
-    var depth: UInt
+    var depth: Int
 ) : Comparable<Note> {
     companion object {
         fun toString(pitch: Int): String {
@@ -31,7 +31,7 @@ data class Note(
     val channel: Int
         get() = pvc and 0xF
 
-    constructor(pitch: Int, tick: Int, duration: Int, velocity: Int, channel: Int, depth: UInt): this(
+    constructor(pitch: Int, tick: Int, duration: Int, velocity: Int, channel: Int, depth: Int): this(
         packValue(pitch, velocity, channel), tick, duration, depth
     )
 
@@ -42,7 +42,7 @@ data class Note(
 
 class MidiTrack(
     var name: String = "Unnumbered Track",
-    val notes: MutableList<Note> = mutableListOf(),
+    val notes: List<Note> = listOf(),
     val controllerEvents: MutableList<MidiEvent> = mutableListOf(),
     val tickRange: IntRange = IntRange.EMPTY,
     val trackInst: Int = 0,

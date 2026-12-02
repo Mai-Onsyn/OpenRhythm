@@ -20,7 +20,10 @@ fun parseMidiV1(name: String, bytes: List<Byte>): Midi {
 
     for (track in midiFile.tracks) {
         var deltaTick = 0L
-        val resultTrack = MidiTrack()
+        var midiName = ""
+//        val resultTrack = MidiTrack()
+        val notes = mutableListOf<Note>()
+        val controllers = mutableListOf<MidiEvent>()
 
         data class UniqueNoteKey(val pitch: Int, val channel: Int)
         data class UniqueNoteData(val velocity: Int, val tick: Long)
@@ -42,7 +45,7 @@ fun parseMidiV1(name: String, bytes: List<Byte>): Midi {
                 when (metaType) {
                     META_TRACK_NAME -> {
                         if (data != null) {
-                            resultTrack.name = data.decodeToString(offset, offset + length)//String(data, offset, length)
+                            midiName = data.decodeToString(offset, offset + length)//String(data, offset, length)
                         }
                     }
                     META_TEMPO -> {
@@ -84,7 +87,7 @@ fun parseMidiV1(name: String, bytes: List<Byte>): Midi {
                             val old = pressedNote[key]!!
                             val duration = deltaTick - old.tick
                             if (duration > 0) {
-                                resultTrack.notes.add(Note(noteNumber, old.tick.toInt(), duration.toInt(), old.velocity, channel, 0u))
+                                notes.add(Note(noteNumber, old.tick.toInt(), duration.toInt(), old.velocity, channel, 0))
                             }
                             pressedNote.remove(key)
                         }
@@ -96,7 +99,7 @@ fun parseMidiV1(name: String, bytes: List<Byte>): Midi {
                             val duration = deltaTick - old.tick
                             if (duration > 0) {
                                 // 用旧音符自己的 velocity，而不是当前 NoteOn 的 velocity
-                                resultTrack.notes.add(Note(noteNumber, old.tick.toInt(), duration.toInt(), old.velocity, channel, 0u))
+                                notes.add(Note(noteNumber, old.tick.toInt(), duration.toInt(), old.velocity, channel, 0))
                             }
                         }
                         pressedNote[key] = UniqueNoteData(velocity, deltaTick)
@@ -105,22 +108,27 @@ fun parseMidiV1(name: String, bytes: List<Byte>): Midi {
                     }
                 }
                 0xB0 -> { // Control Change
-                    resultTrack.controllerEvents.add(
+                    controllers.add(
                         MidiCCEvent(deltaTick, byteArrayOf(msg.statusByte, msg.msb, msg.lsb))
                     )
                 }
                 0xC0 -> { // Program Change（只有 1 个数据字节）
-                    resultTrack.controllerEvents.add(
+                    controllers.add(
                         MidiPCEvent(deltaTick, byteArrayOf(msg.statusByte, msg.msb))
                     )
                 }
                 0xE0 -> { // Pitch Bend
-                    resultTrack.controllerEvents.add(
+                    controllers.add(
                         MidiPBEvent(deltaTick, byteArrayOf(msg.statusByte, msg.msb, msg.lsb))
                     )
                 }
             }
         }
+        val resultTrack = MidiTrack(
+            name = midiName,
+            notes = notes,
+            controllerEvents = controllers
+        )
         tracks.add(resultTrack)
     }
 

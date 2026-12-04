@@ -17,7 +17,7 @@ class MidiPlayerTest {
 //        val file = FileUtils.fromString("D:\\Users\\Desktop\\天球の奇蹟.mid", false)
         val byteArray = file.inputStream().readBytes()
 
-        val midi = parseMidi(file.nameWithoutExtension, byteArray.toList())
+        val midi = parseMidi(file.nameWithoutExtension, byteArray)
 
         val midiAccess = JvmMidiAccess()
         val outputs = midiAccess.outputs.toList()

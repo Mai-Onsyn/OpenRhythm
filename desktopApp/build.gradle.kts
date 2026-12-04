@@ -34,11 +34,13 @@ compose.desktop {
         jvmArgs(
             "-Dfile.encoding=UTF-8",
             "-XX:+UseZGC",
-            "-Xms512m",
+            "-Xms128m",
             "-XX:MaxRAMPercentage=80.0",
             "--enable-native-access=ALL-UNNAMED",
             "-Xlog:gc",
-            "-XX:+ExplicitGCInvokesConcurrent"
+            "-XX:+ExplicitGCInvokesConcurrent",
+            "-XX:ZUncommitDelay=20",
+            "-XX:SoftMaxHeapSize=1536m"
         )
 
         buildTypes.release.proguard {

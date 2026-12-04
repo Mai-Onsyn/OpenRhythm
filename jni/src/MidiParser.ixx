@@ -43,7 +43,7 @@ EventCounter countMidiEvents(MidiReader& reader) {
     return counter;
 }
 
-export jobject parseMidi(const uint8_t* bytes, const size_t size, const int drumNoteMiniumDuration, const int basicNoteMiniumDuration) {
+export jobject parseMidi(JNIEnv* env, const uint8_t* bytes, const size_t size, const int drumNoteMiniumDuration, const int basicNoteMiniumDuration, const std::string name, const std::string path) {
     MidiReader reader(bytes, size);
 
     MidiHeader header;

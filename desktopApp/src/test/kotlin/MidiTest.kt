@@ -20,7 +20,7 @@ class MidiTest {
         val byteArray = file.inputStream().readBytes()
 
 //        val midi = Midi.fromFile(file.nameWithoutExtension, byteArray.toList())
-        val midi = parseMidi(file.nameWithoutExtension, byteArray.toList())
+        val midi = parseMidi(file.nameWithoutExtension, byteArray)
         playMidi(midi)?.join()
     }
 

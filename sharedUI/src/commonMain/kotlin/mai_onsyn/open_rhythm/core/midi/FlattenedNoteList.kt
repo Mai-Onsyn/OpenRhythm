@@ -123,4 +123,20 @@ class FlattenedNoteList(
             data.copyOfRange(fromIndex shl 2, toIndex shl 2)
         )
     }
+
+    fun setPVC(index: Int, value: Int) {
+        data[index shl 2] = value
+    }
+
+    fun setTick(index: Int, value: Int) {
+        data[(index shl 2) + 1] = value
+    }
+
+    fun setDuration(index: Int, value: Int) {
+        data[(index shl 2) + 2] = value
+    }
+
+    fun setDepth(index: Int, value: Int) {
+        data[(index shl 2) + 3] = value
+    }
 }

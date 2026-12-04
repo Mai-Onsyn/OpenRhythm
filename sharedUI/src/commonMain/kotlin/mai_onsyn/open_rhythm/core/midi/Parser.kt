@@ -132,10 +132,12 @@ private data class NoteGroup(
     val noteEvents: MutableList<SimpleNoteEvent> = mutableListOf()
 )
 
-fun parseMidi(name: String, bytes: List<Byte>, path: String? = null): Midi {
+expect fun parseMidi(name: String, bytes: ByteArray, path: String? = null): Midi
+
+fun parseMidiKt(name: String, bytes: ByteArray, path: String? = null): Midi {
 //    val KTMIDI_PARSE_START = Time.nanos
     val midiFile = Midi1Music()
-    midiFile.read(bytes)
+    midiFile.read(bytes.asList())
     val ppq = midiFile.deltaTimeSpec
 //    val KTMIDI_PARSE_END__BUILD_TIMELINE_START = Time.nanos
 
@@ -351,9 +353,12 @@ private fun assignDepth(tracks: List<MidiTrack>, count: IntArray) {
     while (true) {
         val t = argMinTrack(headTick)      // 只看 headTick + 轨道号，线性扫描 T 个 long
         if (t < 0) break                   // 全部耗尽
-        val n = tracks[t].notes[head[t]]
-        n.depth = base[n.pitch]++          // ← 唯一的赋值
-        if (++head[t] < tracks[t].notes.size) headTick[t] = tracks[t].notes[head[t]].tick
+        val track = tracks[t]
+        val n = track.notes[head[t]]
+        if (track.notes is FlattenedNoteList) {
+            track.notes.setDepth(head[t], base[n.pitch]++)
+        } else n.depth = base[n.pitch]++
+        if (++head[t] < track.notes.size) headTick[t] = track.notes[head[t]].tick
         else headTick[t] = Int.MAX_VALUE
     }
 }

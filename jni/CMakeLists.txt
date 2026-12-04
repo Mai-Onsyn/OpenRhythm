@@ -16,6 +16,11 @@ target_sources(${PROJECT_NAME} PUBLIC
 
 target_include_directories(${PROJECT_NAME} PRIVATE "src/include")
 
+if (MSVC)
+    add_compile_options(/utf-8)
+endif ()
+
+
 set(GENERATED_JNI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/include")
 
 # JNI 头文件

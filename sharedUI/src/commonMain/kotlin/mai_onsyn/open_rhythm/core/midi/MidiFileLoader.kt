@@ -168,8 +168,7 @@ class MidiFileLoader {
             } else throw IOException("Can't read ${file.absolutePath()} as a MIDI file")
         }
         val midi = withContext(Dispatchers.Default) {
-            val bytes = bytes.asList()
-            if (Global.settings.UseParserV1) parseMidiV1(name, bytes)
+            if (Global.settings.UseParserV1) parseMidiV1(name, bytes.asList())
             else parseMidi(name, bytes, file.absolutePath()).apply { if (Global.settings.SortTracksByPitch) sortTracksByPitches() }
         }
         upgradeFolderCache(file.absolutePath(), midi)

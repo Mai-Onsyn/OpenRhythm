@@ -18,6 +18,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE "src/include")
 
 set(GENERATED_JNI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/include")
 
+# JNI 头文件
 if(ANDROID)
     target_include_directories(${PROJECT_NAME} PRIVATE
             "${GENERATED_JNI_DIR}"
@@ -46,3 +47,39 @@ else()
         endif()
     endif()
 endif()
+
+# 库输出
+if(ANDROID)
+    set(PLATFORM "android")
+elseif(WIN32)
+    set(PLATFORM "windows")
+elseif(APPLE)
+    set(PLATFORM "macos")
+elseif(UNIX)
+    set(PLATFORM "linux")
+else()
+    message(FATAL_ERROR "Unsupported platform")
+endif()
+
+if(ANDROID)
+    set(ARCH "${ANDROID_ABI}")
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+    set(ARCH "x64")
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+    set(ARCH "arm64")
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(i386|i686|x86)$")
+    set(ARCH "x86")
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(armv7|armv7l)$")
+    set(ARCH "arm")
+else()
+    message(FATAL_ERROR "Unknown architecture: ${CMAKE_SYSTEM_PROCESSOR}")
+endif()
+
+set(PLATFORM_DIR "${CMAKE_SOURCE_DIR}/binaries/${PLATFORM}-${ARCH}")
+
+message(STATUS "Compiler Target: ${PLATFORM_DIR}")
+
+set_target_properties(${PROJECT_NAME} PROPERTIES
+        LIBRARY_OUTPUT_DIRECTORY ${PLATFORM_DIR}
+        RUNTIME_OUTPUT_DIRECTORY ${PLATFORM_DIR}
+)

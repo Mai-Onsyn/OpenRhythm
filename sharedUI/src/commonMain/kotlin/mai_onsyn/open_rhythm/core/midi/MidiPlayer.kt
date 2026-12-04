@@ -9,6 +9,7 @@ import mai_onsyn.open_rhythm.core.util.Time
 import mai_onsyn.open_rhythm.core.util.nanoAtTick
 import mai_onsyn.open_rhythm.core.util.tickAtNanoOffset
 
+@Deprecated("Use MidiPlayer2 instead")
 class MidiPlayer(var deviceOutput: MidiOutput?) {
     enum class State { PLAYING, STOPPED, PAUSED }
 

@@ -3,5 +3,5 @@ package mai_onsyn.open_rhythm.natives;
 import mai_onsyn.open_rhythm.core.midi.Midi;
 
 public class NativeUtils {
-    public static native Midi parseMidiNative(byte[] bytes);
+    public static native Midi parseMidiNative(byte[] bytes, int dnmd, int bnmd);
 }

@@ -10,10 +10,10 @@ extern "C" {
 /*
  * Class:     mai_onsyn_open_rhythm_natives_NativeUtils
  * Method:    parseMidiNative
- * Signature: ([B)Lmai_onsyn_open_rhythm_core_midi_Midi;
+ * Signature: ([BII)Lmai_onsyn_open_rhythm_core_midi_Midi;
  */
 JNIEXPORT jobject JNICALL Java_mai_1onsyn_open_1rhythm_natives_NativeUtils_parseMidiNative
-  (JNIEnv *, jclass, jbyteArray);
+  (JNIEnv *, jclass, jbyteArray, jint, jint);
 
 #ifdef __cplusplus
 }

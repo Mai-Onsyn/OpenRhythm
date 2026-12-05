@@ -90,6 +90,30 @@ void sortAndSimplify(std::vector<T>& v) {
     v.resize(w);
 }
 
+vector<TrackRange> splitTrackByPC(const vector<SimpleEvent>& pcTimeline, const int32_t min, const int32_t max) {
+    if (pcTimeline.empty()) return { { min, max, 0 } };
+    if (pcTimeline.size() == 1) return { { pcTimeline[0].tick, max, pcTimeline[0].value } };
+
+    vector<TrackRange> result{};
+    result.reserve(pcTimeline.size() + 1);
+
+    int32_t start = min;
+    int32_t pc = 0;
+    for (const auto& [tick, value] : pcTimeline) {
+        if (tick <= min) {
+            pc = value;
+            continue;
+        }
+        if (tick >= max) break;
+        result.emplace_back(start, tick, pc);
+
+        start = tick;
+        pc = value;
+    }
+    result.emplace_back(start, max, pc);
+    return result;
+}
+
 // EventCounter countMidiEvents(MidiReader& reader) {
 //     EventCounter counter;
 //     MidiEventView ev;

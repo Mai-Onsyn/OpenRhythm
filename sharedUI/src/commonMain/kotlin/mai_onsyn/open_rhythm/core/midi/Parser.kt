@@ -206,6 +206,11 @@ fun parseMidiKt(name: String, bytes: ByteArray, path: String? = null): Midi {
     pbTimeline.forEach { it.eventList.sortBy { event -> event.tick } }
     pcTimeline.forEach { it.eventList.sortBy { event -> event.tick } }
 
+    for (i in 0 until 16) {
+        pcTimeline[i].simplify(0)
+        pbTimeline[i].simplify(8192)
+    }
+
 //    val BUILD_TIMELINE_END_PARSE_NOTE_START = Time.nanos
 
     // 被<原始轨道-轨道上的多通道>拆分出来的音符组表
@@ -239,11 +244,6 @@ fun parseMidiKt(name: String, bytes: ByteArray, path: String? = null): Midi {
     }
 
 //    val PARSE_NOTE_END_SIMPLIFY_START = Time.nanos
-
-    for (i in 0 until 16) {
-        pcTimeline[i].simplify(0)
-        pbTimeline[i].simplify(8192)
-    }
 
 //    val SIMPLIFY_END_BUILD_RESULT_START = Time.nanos
 

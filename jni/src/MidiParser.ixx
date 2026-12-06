@@ -50,6 +50,8 @@ struct TrackRange {
     int32_t min;
     int32_t max;
     int32_t pcValue;
+    int32_t originalTrackIdx;
+    int32_t channel;
 };
 
 struct EventCounter {
@@ -90,9 +92,10 @@ void sortAndSimplify(std::vector<T>& v) {
     v.resize(w);
 }
 
-vector<TrackRange> splitTrackByPC(const vector<SimpleEvent>& pcTimeline, const int32_t min, const int32_t max) {
-    if (pcTimeline.empty()) return { { min, max, 0 } };
-    if (pcTimeline.size() == 1) return { { pcTimeline[0].tick, max, pcTimeline[0].value } };
+vector<TrackRange> splitTrackByPC(const vector<SimpleEvent>& pcTimeline, const int32_t min, const int32_t max, const int32_t oc, const int32_t channel) {
+    if (min >= max) return {};
+    if (pcTimeline.empty()) return { { min, max, 0, oc, channel } };
+    if (pcTimeline.size() == 1) return { { pcTimeline[0].tick, max, pcTimeline[0].value, oc, channel } };
 
     vector<TrackRange> result{};
     result.reserve(pcTimeline.size() + 1);
@@ -105,12 +108,12 @@ vector<TrackRange> splitTrackByPC(const vector<SimpleEvent>& pcTimeline, const i
             continue;
         }
         if (tick >= max) break;
-        result.emplace_back(start, tick, pc);
+        result.emplace_back(start, tick, pc, oc, channel);
 
         start = tick;
         pc = value;
     }
-    result.emplace_back(start, max, pc);
+    result.emplace_back(start, max, pc, oc, channel);
     return result;
 }
 
@@ -215,6 +218,20 @@ export jobject parseMidi(JNIEnv* env, const uint8_t* bytes, const size_t size, c
     }
 
     // 第二次遍历 音符操作 每条轨道一个缓冲区
+    vector<TrackRange> tracks{};
+    for (int trackIdx; trackIdx < header.numberOfTracks; trackIdx++) {
+        for (int channel = 0; channel < 16; channel++) {
+            auto thisRange = splitTrackByPC(
+                pcTimeline[channel],
+                counter.trackFirstTick[trackIdx][channel],
+                counter.trackLastTick[trackIdx][channel],
+                trackIdx, channel
+            );
+            for (auto r : thisRange) {
+                tracks.push_back(r);
+            }
+        }
+    }
 
     return nullptr;
 }

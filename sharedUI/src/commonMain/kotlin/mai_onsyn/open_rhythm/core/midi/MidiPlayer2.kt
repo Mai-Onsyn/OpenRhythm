@@ -224,12 +224,32 @@ class MidiPlayer2(
 
     private fun launchGuardThread() {
         senderThread = scope.launch {
+//            var count = 0L
+//            var sendTotalNs = 0L
+//            var slowSendCount = 0L
+//            var lastReport = Time.nanos
+
             for (msg in eventChannel) {
+//                val t0 = Time.nanos
                 try {
                     midiOutput?.send(msg, 0, msg.size, 0)
                 } catch (e: Exception) {
                     Logger.e { "Error while sending message: ${e.message}" }
                 }
+//                val dt = Time.nanos - t0
+//
+//                sendTotalNs += dt
+//                if (dt > 5_000_000L) slowSendCount++
+//                count++
+//
+//                val now = Time.nanos
+//                if (now - lastReport >= 1_000_000_000L) {
+//                    Logger.i {
+//                        "sent=${count}/s, avgSend=${sendTotalNs / count / 1000}us, " +
+//                                "slow(>5ms)=$slowSendCount, channelEmpty=${count == 0L}"
+//                    }
+//                    count = 0; sendTotalNs = 0; slowSendCount = 0; lastReport = now
+//                }
             }
         }
     }

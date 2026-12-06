@@ -37,7 +37,7 @@ compose.desktop {
             "-Xms128m",
             "-XX:MaxRAMPercentage=80.0",
             "--enable-native-access=ALL-UNNAMED",
-            "-Xlog:gc",
+//            "-Xlog:gc",
             "-XX:+ExplicitGCInvokesConcurrent",
             "-XX:ZUncommitDelay=20",
             "-XX:SoftMaxHeapSize=1536m"

@@ -8,6 +8,7 @@ module;
 export module MidiParser;
 import MidiReader;
 import JNIApi;
+import ByteQueue;
 
 using std::vector;
 using std::array;
@@ -52,14 +53,15 @@ struct TrackRange {
     int32_t pcValue;
     int32_t originalTrackIdx;
     int32_t channel;
+    int32_t onCount = 0; // 被pc拆轨道的时候扫描填充，一般路径是复用第一次扫描的统计
 };
 
 struct EventCounter {
-    uint64_t pitchOnCount[128]{};
-    vector<array<uint64_t, 16>> trackOnCount{};
-    vector<array<uint64_t, 16>> trackOffCount{};
-    vector<array<uint64_t, 16>> trackFirstTick{};
-    vector<array<uint64_t, 16>> trackLastTick{};
+    int32_t pitchOnCount[128]{};
+    vector<array<int32_t, 16>> trackOnCount{};
+    vector<array<int32_t, 16>> trackOffCount{};
+    vector<array<int32_t, 16>> trackFirstTick{};
+    vector<array<int32_t, 16>> trackLastTick{};
 
     void reserve(const size_t size) {
         trackOnCount.resize(size);
@@ -67,10 +69,10 @@ struct EventCounter {
         trackFirstTick.resize(size);
         trackLastTick.resize(size);
         for (size_t i = 0; i < size; i++) {
-            trackOnCount.emplace_back(array<uint64_t, 16>{});
-            trackOffCount.emplace_back(array<uint64_t, 16>{});
-            trackFirstTick.emplace_back(array<uint64_t, 16>{});
-            trackLastTick.emplace_back(array<uint64_t, 16>{});
+            trackOnCount.emplace_back(array<int32_t, 16>{});
+            trackOffCount.emplace_back(array<int32_t, 16>{});
+            trackFirstTick.emplace_back(array<int32_t, 16>{});
+            trackLastTick.emplace_back(array<int32_t, 16>{});
         }
     }
 };
@@ -95,7 +97,6 @@ void sortAndSimplify(std::vector<T>& v) {
 vector<TrackRange> splitTrackByPC(const vector<SimpleEvent>& pcTimeline, const int32_t min, const int32_t max, const int32_t oc, const int32_t channel) {
     if (min >= max) return {};
     if (pcTimeline.empty()) return { { min, max, 0, oc, channel } };
-    if (pcTimeline.size() == 1) return { { pcTimeline[0].tick, max, pcTimeline[0].value, oc, channel } };
 
     vector<TrackRange> result{};
     result.reserve(pcTimeline.size() + 1);
@@ -116,30 +117,6 @@ vector<TrackRange> splitTrackByPC(const vector<SimpleEvent>& pcTimeline, const i
     result.emplace_back(start, max, pc, oc, channel);
     return result;
 }
-
-// EventCounter countMidiEvents(MidiReader& reader) {
-//     EventCounter counter;
-//     MidiEventView ev;
-//     while (reader.hasNextTrack()) {
-//         if (!reader.nextTrack()) break;
-//
-//         while (reader.hasNextEvent()) {
-//             if (!reader.nextEvent(ev)) break;
-//
-//             const uint8_t evType = ev.status & 0xF0;
-//             const uint8_t channel = ev.status & 0x0F;
-//             if (evType == 0x80 || evType == 0x90) counter.noteEventCount[channel]++;
-//             else if (evType == 0xB0) counter.ccCount[channel]++;
-//             else if (evType == 0xC0) counter.pcCount[channel]++;
-//             else if (evType == 0xE0) counter.pbCount[channel]++;
-//             else if (ev.isMeta()) {
-//                 if (ev.metaType == 0x51) counter.tempoCount++;
-//                 else if (ev.metaType == 0x58) counter.timeSignatureCount++;
-//             }
-//         }
-//     }
-//     return counter;
-// }
 
 export jobject parseMidi(JNIEnv* env, const uint8_t* bytes, const size_t size, const int drumNoteMiniumDuration, const int basicNoteMiniumDuration, const string& name, const string& path) {
     auto optApi = createJNIApi(env);
@@ -217,8 +194,9 @@ export jobject parseMidi(JNIEnv* env, const uint8_t* bytes, const size_t size, c
         sortAndSimplify(pbTimeline[i]);
     }
 
-    // 第二次遍历 音符操作 每条轨道一个缓冲区
-    vector<TrackRange> tracks{};
+    // 轨道拆分
+    vector<TrackRange> outTrackRanges{};
+    vector<size_t> needRescanRangeIndexes{};
     for (int trackIdx; trackIdx < header.numberOfTracks; trackIdx++) {
         for (int channel = 0; channel < 16; channel++) {
             auto thisRange = splitTrackByPC(
@@ -227,11 +205,82 @@ export jobject parseMidi(JNIEnv* env, const uint8_t* bytes, const size_t size, c
                 counter.trackLastTick[trackIdx][channel],
                 trackIdx, channel
             );
-            for (auto r : thisRange) {
-                tracks.push_back(r);
+            if (thisRange.size() == 1) {
+                outTrackRanges.push_back(thisRange[0]);
+                outTrackRanges.back().onCount = counter.trackOnCount[trackIdx][channel];
+            }
+            else if (thisRange.size() > 1) {
+                for (auto r : thisRange) {
+                    outTrackRanges.push_back(r);
+                    needRescanRangeIndexes.push_back(outTrackRanges.size() - 1);
+                }
             }
         }
     }
+
+    // 只有轨道被PC拆掉的时候才再完整遍历一遍找每个区间的实际Note on数量
+    if (!needRescanRangeIndexes.empty()) {
+        (void)reader.readHeader(header);
+        forEachEvent(reader, ev, [&](int32_t trackIndex, uint32_t currentTick) {
+            if (ev.isChannelMessage() && (ev.status & 0xF0) == 0x80) {
+                uint8_t channel = ev.status & 0x0F;
+                for (auto i : needRescanRangeIndexes) {
+                    auto& range = outTrackRanges[i];
+                    if (range.min < currentTick &&
+                        currentTick < range.max &&
+                        range.channel == channel &&
+                        range.originalTrackIdx == trackIndex
+                    ) {
+                        range.onCount++;
+                        break;
+                    }
+                }
+            }
+        });
+    }
+
+    // FIFO配对
+    struct { uint32_t tick; uint8_t velocity; } noe;    // 队列操作对象
+    ByteQueue* fifoQueue;
+    {
+        uint8_t fifoQueueMemory[sizeof(ByteQueue) * 2048];
+        fifoQueue = reinterpret_cast<ByteQueue*>(fifoQueueMemory);
+        for (int i = 0; i < 2048; ++i)
+            new (&fifoQueue[i]) ByteQueue(5, 16);
+    }
+
+    (void)reader.readHeader(header);
+    while (reader.hasNextTrack()) {
+        if (!reader.nextTrack()) break;
+        const int32_t trackIndex = reader.currentTrackIndex();
+        uint32_t currentTick = 0;
+        while (reader.hasNextEvent()) {
+            if (!reader.nextEvent(ev)) break;
+            currentTick += ev.deltaTime;
+
+            const uint8_t opCode = ev.status & 0xF0;
+            if (!ev.isChannelMessage() && (opCode != 0x80 || opCode != 0x90)) continue;
+
+            const uint8_t channel = ev.status & 0x0F;
+            const uint8_t pitch = ev.data1 & 0x7F;
+            const uint8_t velocity = ev.data2 & 0x7F;
+
+            ByteQueue& q = fifoQueue[channel * 128 + pitch];
+            if (opCode == 0x80 || velocity == 0) {  // Note OFF
+                noe.tick = currentTick;
+                noe.velocity = velocity;
+                if (!q.enqueue(reinterpret_cast<const uint8_t*>(&noe))) {
+                    printf("JNI Midi parser: FIFO queue overflow!\n");
+                    return nullptr;
+                }
+            } else if (opCode == 0x90) {    // Note ON
+
+            }
+        }
+    }
+
+    for (int i = 0; i < 2048; ++i)
+        fifoQueue[i].~ByteQueue();
 
     return nullptr;
 }

@@ -250,3 +250,17 @@ public:
     [[nodiscard]] uint32_t currentOffset() const noexcept { return cursor; }
     [[nodiscard]] uint32_t currentTrackEnd() const noexcept { return trackEnd; }
 };
+
+export template <typename F>
+void forEachEvent(MidiReader& reader, MidiEventView& ev, F&& fn) {
+    while (reader.hasNextTrack()) {
+        if (!reader.nextTrack()) break;
+        const int32_t trackIndex = reader.currentTrackIndex();
+        uint32_t currentTick = 0;
+        while (reader.hasNextEvent()) {
+            if (!reader.nextEvent(ev)) break;
+            currentTick += ev.deltaTime;
+            fn(trackIndex, currentTick);
+        }
+    }
+}

@@ -4,6 +4,8 @@ module;
 export module JNIApi;
 
 export struct JNIApi {
+    JNIEnv* env = nullptr;
+
     jclass midi = nullptr;
     jclass midiTrack = nullptr;
     jclass noteList = nullptr;
@@ -124,5 +126,6 @@ export std::optional<JNIApi> createJNIApi(JNIEnv* env) {
     env->DeleteLocalRef(pbCompanionClass);
     if (api.ccOf == nullptr || api.pbOf == nullptr) return std::nullopt;
 
+    api.env = env;
     return api;
 }

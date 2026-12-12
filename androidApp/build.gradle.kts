@@ -17,13 +17,16 @@ android {
 
         applicationId = "mai_onsyn.open_rhythm.androidApp"
         versionCode = 1
-        versionName = "1.1.0"
+        versionName = "1.1.1"
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    // jni/binaries/android/<abi>/lib*.so build by jni/build_android.bat
+    sourceSets["main"].jniLibs.srcDir(rootProject.file("jni/binaries/android"))
 }
 
 kotlin {

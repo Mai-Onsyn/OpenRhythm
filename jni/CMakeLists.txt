@@ -20,14 +20,21 @@ if (MSVC)
     add_compile_options(/utf-8)
 endif ()
 
+if (ANDROID)
+    target_compile_options(${PROJECT_NAME} PRIVATE -g0)
+
+    target_link_options(${PROJECT_NAME} PRIVATE
+            "LINKER:--exclude-libs,ALL"
+            "LINKER:--icf=all"
+    )
+    target_link_libraries(${PROJECT_NAME} PRIVATE log)
+endif ()
 
 set(GENERATED_JNI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/include")
 
 # JNI 头文件
 if(ANDROID)
-    target_include_directories(${PROJECT_NAME} PRIVATE
-            "${GENERATED_JNI_DIR}"
-    )
+    target_include_directories(${PROJECT_NAME} PRIVATE "${GENERATED_JNI_DIR}")
 else()
     find_package(JNI QUIET)
     if (JNI_INCLUDE_DIRS)
@@ -80,7 +87,11 @@ else()
     message(FATAL_ERROR "Unknown architecture: ${CMAKE_SYSTEM_PROCESSOR}")
 endif()
 
-set(PLATFORM_DIR "${CMAKE_SOURCE_DIR}/binaries/${PLATFORM}-${ARCH}")
+if(ANDROID)
+    set(PLATFORM_DIR "${CMAKE_SOURCE_DIR}/binaries/android/${ANDROID_ABI}")
+else()
+    set(PLATFORM_DIR "${CMAKE_SOURCE_DIR}/binaries/${PLATFORM}-${ARCH}")
+endif()
 
 message(STATUS "Compiler Target: ${PLATFORM_DIR}")
 

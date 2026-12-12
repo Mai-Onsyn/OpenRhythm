@@ -17,7 +17,11 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "OpenRhythm"
-            packageVersion = "1.1.0"
+            packageVersion = "1.1.1"
+
+            // jni/binaries 下的 windows-x64 / macos-arm64 / linux-x64 与插件的 target id 同名，
+            // 打包时只同步当前平台的那一个子目录，落地到 <app>/app/resources/
+            appResourcesRootDir.set(rootProject.layout.projectDirectory.dir("jni/binaries"))
 
             linux {
                 iconFile.set(project.file("appIcons/OpenRhythm.png"))
@@ -44,7 +48,7 @@ compose.desktop {
         )
 
         buildTypes.release.proguard {
-            isEnabled = org.gradle.internal.os.OperatingSystem.current().isWindows
+            isEnabled = false//org.gradle.internal.os.OperatingSystem.current().isWindows
             version = "7.9.1"
             configurationFiles.from("proguard.txt")
             obfuscate = false  // 混淆

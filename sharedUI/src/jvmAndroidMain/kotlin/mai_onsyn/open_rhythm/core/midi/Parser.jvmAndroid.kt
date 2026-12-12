@@ -2,22 +2,8 @@ package mai_onsyn.open_rhythm.core.midi
 
 import co.touchlab.kermit.Logger
 import mai_onsyn.open_rhythm.bridge.Global
+import mai_onsyn.open_rhythm.natives.JNIStatus
 import mai_onsyn.open_rhythm.natives.NativeUtils
-
-object JNIStatus {
-    var loaded = false
-        private set
-
-    init {
-        try {
-            System.loadLibrary("../jni/binaries/windows-x64/open_rhythm_jni")
-            loaded = true
-            Logger.i { "Native JNI library loaded" }
-        } catch (e: UnsatisfiedLinkError) {
-            Logger.w(e) { "Could not load native library, use universal methods instead." }
-        }
-    }
-}
 
 actual fun parseMidi(
     name: String,

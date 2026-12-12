@@ -2,14 +2,27 @@ module;
 #include <jni.h>
 #include <algorithm>
 #include <cstdint>
+#include <cstdio>
 #include <iterator>
 #include <optional>
 #include <string>
 #include <vector>
+#if defined(__ANDROID__)
+#include <android/log.h>
+#endif
 export module JNIApi;
 import ParserType;
 
 using std::vector;
+
+export void orLog(const char* msg) {
+#if defined(__ANDROID__)
+    __android_log_print(ANDROID_LOG_ERROR, "OpenRhythmJNI", "%s", msg);
+#else
+    std::fputs(msg, stderr);
+    std::fputc('\n', stderr);
+#endif
+}
 
 export struct JNIApi {
     JNIEnv* env = nullptr;

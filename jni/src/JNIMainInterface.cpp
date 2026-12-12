@@ -1,4 +1,3 @@
-#include <print>
 #include <string>
 
 #include "include/mai_onsyn_open_rhythm_natives_NativeUtils.h"
@@ -21,7 +20,7 @@ std::string jstring2string(JNIEnv* env, const jstring jstr) {
 JNIEXPORT jobject JNICALL Java_mai_1onsyn_open_1rhythm_natives_NativeUtils_parseMidiNative(JNIEnv* env, jclass, jbyteArray bytes, jstring name, jstring path, jint dnmd, jint bnmd) {
     auto api = createJNIApi(env);
     if (!api) {
-        std::print("JVM environment not compatible!");
+        orLog("JVM environment not compatible!");
         return nullptr;
     }
     jboolean isCopy;

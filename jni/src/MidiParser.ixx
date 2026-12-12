@@ -4,8 +4,8 @@ module;
 #include <cstdint>
 #include <jni.h>
 #include <map>
-#include <print>
 #include <ranges>
+#include <string>
 #include <vector>
 #include <cstring>
 #include <climits>
@@ -19,7 +19,6 @@ using std::vector;
 using std::map;
 using std::array;
 using std::string;
-using std::print;
 
 struct EventCounter {
     int32_t pitchOnCount[128]{};
@@ -337,7 +336,7 @@ export jobject parseMidi(JNIApi& api, const uint8_t* bytes, const size_t size, c
                 noe.tick = currentTick;
                 noe.velocity = velocity;
                 if (!q.enqueue(reinterpret_cast<const uint8_t*>(&noe))) {
-                    print("JNI Midi parser: FIFO queue overflow!\n");
+                    orLog("JNI Midi parser: FIFO queue overflow!");
                     for (int i = 0; i < 2048; i++)
                         fifoQueue[i].~ByteQueue();
                     for (int i = 0; i < resultTrackCount; i++)

@@ -55,7 +55,7 @@ private fun BoxScope.AboutMainScreen(onEnter: (Int) -> Unit) {
                 .size(144.dp)
         )
         Text(
-            text = "ver. 1.1",
+            text = "ver. 1.1.1",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp)

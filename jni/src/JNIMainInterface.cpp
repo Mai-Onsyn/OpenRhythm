@@ -19,13 +19,6 @@ std::string jstring2string(JNIEnv* env, const jstring jstr) {
 }
 
 JNIEXPORT jobject JNICALL Java_mai_1onsyn_open_1rhythm_natives_NativeUtils_parseMidiNative(JNIEnv* env, jclass, jbyteArray bytes, jstring name, jstring path, jint dnmd, jint bnmd) {
-    // jclass midiClass = env->FindClass("Lmai_onsyn/open_rhythm/core/midi/Midi;");
-    // if (!midiClass) {
-        // std::cerr << "Failed to find class" << std::endl;
-        // return nullptr;
-    // }
-    // jobject midi = env->AllocObject(midiClass);
-
     auto api = createJNIApi(env);
     if (!api) {
         std::print("JVM environment not compatible!");

@@ -9,56 +9,17 @@ module;
 #include <vector>
 #include <cstring>
 #include <climits>
-
 export module MidiParser;
 import MidiReader;
 import JNIApi;
 import ByteQueue;
+import ParserType;
 
 using std::vector;
 using std::map;
 using std::array;
 using std::string;
 using std::print;
-
-struct TempoEvent {
-    int64_t tick;   // 对齐用memcmp
-    double value;
-};
-
-struct TimeSignatureEvent {
-    int32_t tick;
-    int16_t numerator;
-    int16_t denominator;
-};
-
-struct NoteEvent {
-    int32_t tick;
-    int16_t pitch;
-    int16_t velocity;    // 0 = Note OFF
-};
-
-struct CCEvent {
-    int32_t tick;
-    int16_t controller;
-    int16_t value;
-};
-
-struct SimpleEvent {
-    int32_t tick;
-    int32_t value;
-};
-
-struct TrackRange {
-    int32_t min;
-    int32_t max;
-    int32_t pcValue;
-    int32_t originalTrackIdx;
-    int32_t channel;
-    uint32_t onCount = 0; // 被pc拆轨道的时候扫描填充，一般路径是复用第一次扫描的统计
-    int32_t trackID = -1;
-    int32_t noteCount = 0;
-};
 
 struct EventCounter {
     int32_t pitchOnCount[128]{};
@@ -200,20 +161,6 @@ vector<TrackRange> splitTrackByPC(const vector<SimpleEvent>& pcTimeline, const i
     }
     result.emplace_back(start, max, pc, oc, channel);
     return result;
-}
-
-jobject buildNoteList(const JNIApi& api, uint32_t* buffer, const size_t size) {
-    jintArray arr = api.env->NewIntArray(size);
-    api.env->SetIntArrayRegion(arr, 0, size, reinterpret_cast<jint*>(buffer));
-    jobject notes = api.env->NewObject(api.noteList, api.noteListCtor, arr);
-    api.env->DeleteLocalRef(arr);
-    return notes;
-}
-
-jobject buildMidi(
-    const JNIApi& api
-) {
-
 }
 
 export jobject parseMidi(JNIApi& api, const uint8_t* bytes, const size_t size, const int drumNoteMiniumDuration, const int basicNoteMiniumDuration, const string& name, const string& path) {
@@ -438,9 +385,13 @@ export jobject parseMidi(JNIApi& api, const uint8_t* bytes, const size_t size, c
     for (int i = 0; i < 2048; i++)
         fifoQueue[i].~ByteQueue();
 
-
+    jobject midi = buildMidi(
+        api, name, path, header.division, outBuffer,
+        outTrackRanges, tempoEvents, timeSignatureEvents,
+        ccTimeline, pcTimeline, pbTimeline
+    );
 
     delete[] outBuffer; // 内层数组在构建返回轨道时已逐个释放
 
-    return nullptr;
+    return midi;
 }

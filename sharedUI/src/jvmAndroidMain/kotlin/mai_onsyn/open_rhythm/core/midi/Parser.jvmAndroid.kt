@@ -24,6 +24,17 @@ actual fun parseMidi(
     bytes: ByteArray,
     path: String?
 ): Midi {
-    return if (JNIStatus.loaded) NativeUtils.parseMidiNative(bytes, name, path ?: "", Global.settings.DrumNoteMiniumDuration, Global.settings.BasicNoteMiniumDuration) ?: parseMidiKt(name, bytes, path)
-    else parseMidiKt(name, bytes, path)
+    var midi: Midi? = null
+    if (JNIStatus.loaded) midi = NativeUtils.parseMidiNative(
+        bytes, name, path ?: "",
+        Global.settings.DrumNoteMiniumDuration,
+        Global.settings.BasicNoteMiniumDuration
+    )
+    if (midi != null) return midi
+    else {
+        if (JNIStatus.loaded) {
+            Logger.w { "Native JNI library loaded, but failed to parse the midi file: $name, use universal methods instead." }
+        }
+        return parseMidiKt(name, bytes, path)
+    }
 }

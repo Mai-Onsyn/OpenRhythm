@@ -1,8 +1,8 @@
 #include <string>
-
-#include "include/mai_onsyn_open_rhythm_natives_NativeUtils.h"
+#include "mai_onsyn_open_rhythm_natives_NativeUtils.h"
 import MidiParser;
 import JNIApi;
+import CriticalArray;
 
 std::string jstring2string(JNIEnv* env, const jstring jstr) {
     if (jstr == nullptr) {
@@ -23,11 +23,9 @@ JNIEXPORT jobject JNICALL Java_mai_1onsyn_open_1rhythm_natives_NativeUtils_parse
         orLog("JVM environment not compatible!");
         return nullptr;
     }
-    jboolean isCopy;
-    auto* elements = static_cast<jbyte*>(env->GetPrimitiveArrayCritical(bytes, &isCopy));
+    CriticalArray arr{env, bytes};  // will be release in parseMidi, or call its destructor if parse failed
 
-    jobject resMidi = parseMidi(*api, reinterpret_cast<uint8_t*>(elements), env->GetArrayLength(bytes), dnmd, bnmd, jstring2string(env, name), jstring2string(env, path));
+    jobject resMidi = parseMidi(*api, arr, dnmd, bnmd, jstring2string(env, name), jstring2string(env, path));
 
-    env->ReleasePrimitiveArrayCritical(bytes, elements, 0);
     return resMidi;
 }

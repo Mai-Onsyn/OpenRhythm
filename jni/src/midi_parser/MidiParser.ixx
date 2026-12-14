@@ -14,6 +14,7 @@ import MidiReader;
 import JNIApi;
 import ByteQueue;
 import ParserType;
+import CriticalArray;
 
 using std::vector;
 using std::map;
@@ -162,9 +163,9 @@ vector<TrackRange> splitTrackByPC(const vector<SimpleEvent>& pcTimeline, const i
     return result;
 }
 
-export jobject parseMidi(JNIApi& api, const uint8_t* bytes, const size_t size, const int drumNoteMiniumDuration, const int basicNoteMiniumDuration, const string& name, const string& path) {
-
-    MidiReader reader(bytes, size);
+export jobject parseMidi(JNIApi& api, CriticalArray& byteArray, const int drumNoteMiniumDuration, const int basicNoteMiniumDuration, const string& name, const string& path) {
+    const uint8_t* bytes = byteArray.pinned();
+    MidiReader reader(bytes, byteArray.length());
     MidiHeader header;
     if (!reader.readHeader(header)) return nullptr;
 
@@ -375,6 +376,8 @@ export jobject parseMidi(JNIApi& api, const uint8_t* bytes, const size_t size, c
         }
         for (int i = 0; i < 2048; i++) fifoQueue[i].clear();
     }
+
+    byteArray.release();
 
     for (int i = 0; i < outTrackRanges.size(); i++)
         sortAoS(outBuffer[i], outTrackRanges[i].noteCount);

@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import mai_onsyn.open_rhythm.bridge.Global
 import mai_onsyn.open_rhythm.core.midi.Midi
-import mai_onsyn.open_rhythm.core.midi.parseMidi
+import mai_onsyn.open_rhythm.core.midi.parseMidiKt
 import mai_onsyn.open_rhythm.ui.icons.ic_arrow_back
 import mai_onsyn.open_rhythm.ui.pages.play_screen.PlayPage
 import mai_onsyn.open_rhythm.ui.pages.setting.categories.SettingsContent
@@ -231,7 +231,7 @@ fun PreviewRail(modifier: Modifier) {
             Global.settings.BasicNoteMiniumDuration,
             Global.settings.DrumNoteMiniumDuration
         ) {
-            value = parseMidi("故郷の星が映る海", Res.readBytes("files/The sea reflecting my hometown star.mid"))
+            value = parseMidiKt("故郷の星が映る海", Res.readBytes("files/The sea reflecting my hometown star.mid"))
         }
         PlayPage(midi, {}, 0, false)
 

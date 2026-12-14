@@ -20,6 +20,7 @@ if (MSVC)
     add_compile_options(/utf-8)
 endif ()
 
+# 安卓体积优化
 if (ANDROID)
     target_compile_options(${PROJECT_NAME} PRIVATE -g0)
 

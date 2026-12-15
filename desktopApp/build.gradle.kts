@@ -8,6 +8,7 @@ plugins {
 
 dependencies {
     implementation(project(":sharedUI"))
+    implementation("net.java.dev.jna:jna-platform:5.19.0")
 }
 
 compose.desktop {
@@ -28,6 +29,7 @@ compose.desktop {
             }
             windows {
                 iconFile.set(project.file("appIcons/OpenRhythm.ico"))
+                modules("jdk.unsupported")
             }
             macOS {
                 iconFile.set(project.file("appIcons/OpenRhythm.icns"))

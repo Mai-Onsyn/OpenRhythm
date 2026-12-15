@@ -15,9 +15,11 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import mai_onsyn.open_rhythm.bridge.Global
 import mai_onsyn.open_rhythm.bridge.closeMidiOutput
 import mai_onsyn.open_rhythm.bridge.setupMidiOutput
+import dev.atsushieno.ktmidi.MidiOutput
 import mai_onsyn.open_rhythm.ui.icons.ic_graphic_eq
 import mai_onsyn.open_rhythm.ui.modules.CompactOutlinedTextField
 import mai_onsyn.open_rhythm.ui.modules.ContextDropDownMenuItem
@@ -65,6 +67,7 @@ fun MidiOutputSettings() {
             var dropDownMenuExpanded by remember { mutableStateOf(false) }
             var showErrorDialog by remember { mutableStateOf(false) }
             var openOutputFailure by remember { mutableStateOf<OpenOutputFailure?>(null) }
+            var currentOutputDeviceId by remember { mutableStateOf<String?>(null) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 RefreshDeviceButton(
                     scope = coroutineScope,
@@ -77,14 +80,60 @@ fun MidiOutputSettings() {
                     onSelect = {
                         coroutineScope.launch {
                             try {
-                                Global.player.midiOutput?.let { output -> closeMidiOutput(output) }
-                                Global.player.setOutput(Global.midiAccess.openOutput(devices[it].id).let { output ->
+                                // Skip si es el mismo device (evita "already in use")
+                                if (currentOutputDeviceId != null && currentOutputDeviceId == devices[it].id) {
+                                    Logger.i { "MIDI output already open: ${devices[it].id}: ${devices[it].name}" }
+                                    selectedDeviceIndex = it
+                                    return@launch
+                                }
+
+                                // Safeguard: Microsoft MIDI Mapper y GS Wavetable comparten el mismo hardware MME.
+                                // Si ya está abierto uno de ellos, no reabrir el otro.
+                                val newName = devices[it].name ?: UNKNOWN_DEVICE
+                                val currentName = Global.settings.SelectedOutputDeviceName
+                                val midiMapOrGs = setOf("Microsoft MIDI Mapper", "Microsoft GS Wavetable Synth")
+                                if (currentOutputDeviceId == null &&
+                                    newName in midiMapOrGs &&
+                                    currentName in midiMapOrGs &&
+                                    newName != currentName) {
+                                    Logger.i { "MIDI Mapper/GS share same hardware; skipping reopen: $currentName -> $newName" }
+                                    selectedDeviceIndex = it
+                                    Global.settings.SelectedOutputDeviceName = newName
+                                    return@launch
+                                }
+
+                                // Cerrar output actual antes de abrir el nuevo (delay + retry 2x)
+                                Global.player.midiOutput?.let { output ->
+                                    closeMidiOutput(output)
+                                }
+
+                                var lastException: Exception? = null
+                                var openedOutput: MidiOutput? = null
+                                for (attempt in 1..3) {
+                                    try {
+                                        openedOutput = Global.midiAccess.openOutput(devices[it].id)
+                                        lastException = null
+                                        break
+                                    } catch (e: Exception) {
+                                        lastException = e
+                                        if (attempt < 3) {
+                                            delay(100)
+                                        }
+                                    }
+                                }
+                                lastException?.let { throw it }
+
+                                val output = openedOutput ?: return@launch
+                                Global.player.setOutput(output.let { out ->
                                     if (devices[it].name == "Gervill") {
-                                        setupMidiOutput(output, "Gervill", Global.settings.GervillSF2Path)
+                                        setupMidiOutput(out, "Gervill", Global.settings.GervillSF2Path)
                                         gervillSelected = true
-                                    } else gervillSelected = false
-                                    output
+                                    } else {
+                                        gervillSelected = false
+                                    }
+                                    out
                                 })
+                                currentOutputDeviceId = devices[it].id
                                 selectedDeviceIndex = it
                                 Global.settings.SelectedOutputDeviceName = deviceNames.getOrElse(selectedDeviceIndex) { UNKNOWN_DEVICE }
                                 Logger.i { "Switched midi output port to ${devices[it].id}: ${devices[it].name}" }

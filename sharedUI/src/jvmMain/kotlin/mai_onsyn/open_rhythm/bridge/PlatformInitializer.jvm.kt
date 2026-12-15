@@ -80,6 +80,13 @@ actual fun setupMidiOutput(output: MidiOutput, name: String, context: Any) {
     }
 }
 
+actual fun loadSf2Lazy(output: MidiOutput, sf2Path: String) {
+    val file = File(sf2Path)
+    if (sf2Path.isNotBlank() && file.isFile) {
+        loadSoundbankToKtmidiOutput(output, file)
+    }
+}
+
 actual fun closeMidiOutput(output: MidiOutput) {
     getDeviceReflect(output)?.let {
         it.unloadAllInstruments(it.defaultSoundbank)

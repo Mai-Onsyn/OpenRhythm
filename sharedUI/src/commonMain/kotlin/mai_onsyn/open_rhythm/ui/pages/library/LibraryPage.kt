@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -19,8 +20,6 @@ import co.touchlab.kermit.Logger
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.absolutePath
 import io.github.vinceglb.filekit.nameWithoutExtension
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import mai_onsyn.open_rhythm.bridge.Global
@@ -80,19 +79,21 @@ fun LibraryPage(
             var showNewFolderPopup by remember { mutableStateOf(false) }
             var newFolderName by remember { mutableStateOf("") }
             var newFolderDir by remember { mutableStateOf("") }
+            val coroutineScope = rememberCoroutineScope()
             Button(
                 onClick = {
-                    val scope = CoroutineScope(Dispatchers.Default)
-                    scope.launch {
-                        FileKit.pickDirectoryWithPermission()?.let {
-                            newFolderName = it.nameWithoutExtension
-                            newFolderDir = it.absolutePath()
-                            if (Global.settings.libraryFolderList.find { folder -> folder.dir == newFolderDir } != null) {
-                                showNewFolderExistedPopup = true
-                            }
-                            else {
-                                showNewFolderPopup = true
-                                Logger.i { "Picked library folder: $newFolderDir" }
+                    coroutineScope.launch {
+                        FileKit.pickDirectoryWithPermission()?.let { pickedDir ->
+                            Snapshot.withMutableSnapshot {
+                                newFolderName = pickedDir.nameWithoutExtension
+                                newFolderDir = pickedDir.absolutePath()
+                                if (Global.settings.libraryFolderList.find { folder -> folder.dir == newFolderDir } != null) {
+                                    showNewFolderExistedPopup = true
+                                }
+                                else {
+                                    showNewFolderPopup = true
+                                    Logger.i { "Picked library folder: $newFolderDir" }
+                                }
                             }
                         }
                     }
@@ -118,21 +119,23 @@ fun LibraryPage(
             SingleLineInputDialog(
                 visible = showNewFolderPopup,
                 value = newFolderName,
-                onDismissRequest = { showNewFolderPopup = false },
+                onDismissRequest = { Snapshot.withMutableSnapshot { showNewFolderPopup = false } },
                 title = str(Res.string.lib_nameNewFolder),
                 onConfirm = {
-                    newFolderName = it
-                    Global.settings.libraryFolderList.add(UILibraryFolder(newFolderName, newFolderDir))
-                    showNewFolderPopup = false
-                    Logger.i { "Added a new library folder: name=$newFolderName, dir=$newFolderDir" }
+                    Snapshot.withMutableSnapshot {
+                        newFolderName = it
+                        Global.settings.libraryFolderList.add(UILibraryFolder(newFolderName, newFolderDir))
+                        showNewFolderPopup = false
+                        Logger.i { "Added a new library folder: name=$newFolderName, dir=$newFolderDir" }
+                    }
                 }
             )
 
             ConfirmDialog(
                 visible = showNewFolderExistedPopup,
-                onDismissRequest = { showNewFolderExistedPopup = false },
+                onDismissRequest = { Snapshot.withMutableSnapshot { showNewFolderExistedPopup = false } },
                 title = str(Res.string.lib_error),
-                onConfirm = { showNewFolderExistedPopup = false },
+                onConfirm = { Snapshot.withMutableSnapshot { showNewFolderExistedPopup = false } },
                 message = str(Res.string.lib_folderAlreadyAdded, newFolderDir)
             )
         }

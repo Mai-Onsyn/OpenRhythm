@@ -5,6 +5,8 @@ import dev.atsushieno.ktmidi.MidiOutput
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
+import mai_onsyn.open_rhythm.bridge.Global
+import mai_onsyn.open_rhythm.bridge.loadSf2Lazy
 import mai_onsyn.open_rhythm.core.settings.MidiFileSettings
 import mai_onsyn.open_rhythm.core.util.NoteBlocker
 import mai_onsyn.open_rhythm.core.util.Time
@@ -42,6 +44,26 @@ class MidiPlayer2(
 
     var onCompletion: (() -> Unit)? = null
 
+    // LAZY-LOAD SF2: cargar soundfont solo en primera nota/play para arranque rápido
+    private var sf2Loaded = false
+    private val sf2LoadLock = Any()
+
+    private fun ensureSf2Loaded() {
+        if (!sf2Loaded && Global.settings.SelectedOutputDeviceName == "Gervill") {
+            synchronized(sf2LoadLock) {
+                if (!sf2Loaded) {
+                    val sf2Path = Global.settings.GervillSF2Path
+                    if (sf2Path.isNotBlank()) {
+                        midiOutput?.let { output ->
+                            loadSf2Lazy(output, sf2Path)
+                        }
+                    }
+                    sf2Loaded = true
+                }
+            }
+        }
+    }
+
     init { launchGuardThread() }
 
     fun setOutput(output: MidiOutput?) {
@@ -75,6 +97,7 @@ class MidiPlayer2(
         }
 
     fun play() {
+        ensureSf2Loaded()
         val pMidi = midi ?: return
         playbackThread?.cancel()
         launchPlaybackThread(pMidi)
@@ -139,26 +162,32 @@ class MidiPlayer2(
     fun getSpeed(): Float = speed
 
     fun noteOn(key: Int, velocity: Int, channel: Int = interactChannel) {
+        ensureSf2Loaded()
         if (enableNote) eventChannel.trySend(createMidiMessage(0x90, channel, key, velocity))
     }
 
     fun noteOff(key: Int, channel: Int = interactChannel) {
+        ensureSf2Loaded()
         if (enableNote) eventChannel.trySend(createMidiMessage(0x80, channel, key))
     }
 
     fun cc(controller: Int, value: Int, channel: Int = interactChannel) {
+        ensureSf2Loaded()
         if (enableCC) eventChannel.trySend(createMidiMessage(0xB0, channel, controller, value))
     }
 
     fun pc(value: Int, channel: Int = interactChannel) {
+        ensureSf2Loaded()
         if (enablePC) eventChannel.trySend(createMidiMessage(0xC0, channel, value))
     }
 
     fun pb(value: Int, channel: Int = interactChannel) {
+        ensureSf2Loaded()
         if (enablePB) eventChannel.trySend(createMidiMessage(0xE0, channel, (value and 0x7F), (value shr 7 and 0x7F)))
     }
 
     fun sendShortEvent(bytes: ByteArray) {
+        ensureSf2Loaded()
         eventChannel.trySend(bytes)
     }
 

@@ -15,6 +15,9 @@ extern "C" {
 JNIEXPORT jobject JNICALL Java_mai_1onsyn_open_1rhythm_natives_NativeUtils_parseMidiNative
   (JNIEnv *, jclass, jbyteArray, jstring, jstring, jint, jint);
 
+// JNIEXPORT void JNICALL Java_mai_1onsyn_open_1rhythm_natives_NativeUtils_testXSynth
+//   (JNIEnv *, jclass);
+
 #ifdef __cplusplus
 }
 #endif

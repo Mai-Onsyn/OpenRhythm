@@ -8,6 +8,7 @@ import mai_onsyn.open_rhythm.core.midi.MidiPlayer2
 import mai_onsyn.open_rhythm.core.midi.device.KeyboardVirtualMidiInputDevice
 import mai_onsyn.open_rhythm.core.midi.device.KtMidiInputDevice
 import mai_onsyn.open_rhythm.core.midi.device.MidiInputDevice
+import mai_onsyn.open_rhythm.core.midi.device.openXSynthOutput
 import mai_onsyn.open_rhythm.core.settings.UserSetting
 import mai_onsyn.open_rhythm.core.util.GlobalKeyEventDispatcher
 import mai_onsyn.open_rhythm.ui.pages.setting.categories.key_map.toMappingMap
@@ -78,12 +79,13 @@ private fun createMidiPlayer(access: MidiAccess): MidiPlayer2 {
     Global.settings.SelectedOutputDeviceName = selected.name ?: "Unknown Device"
     return MidiPlayer2(runBlocking {
         try {
-            val output = access.openOutput(selected.id)
-            if (selected.name == "Gervill") {
-                setupMidiOutput(output, "Gervill", Global.settings.GervillSF2Path)
-            }
-            Logger.i { "Opened MIDI output device: ${Global.settings.SelectedOutputDeviceName}" }
-            output
+//            val output = access.openOutput(selected.id)
+//            if (selected.name == "Gervill") {
+//                setupMidiOutput(output, "Gervill", Global.settings.GervillSF2Path)
+//            }
+//            Logger.i { "Opened MIDI output device: ${Global.settings.SelectedOutputDeviceName}" }
+//            output
+            openXSynthOutput("E:/Program/FL VST/Edirol_SD-90_Pack/Newest Created/Touhou.sf2")
         } catch (e: Exception) {
             Logger.e(e) { "Cannot open MIDI output device: ${Global.settings.SelectedOutputDeviceName}" }
             null

@@ -26,13 +26,15 @@ object JNIStatus {
 
     private fun loadForDev(): Boolean {
         val paths = listOf(
-            "../jni/binaries/windows-x64/open_rhythm_jni",
-            "../jni/binaries/linux-x64/open_rhythm_jni",
-            "../jni/binaries/macos-x64/open_rhythm_jni"
+            "../jni/binaries/windows-x64/",
+            "../jni/binaries/linux-x64/",
+            "../jni/binaries/macos-x64/"
         )
         paths.forEach {
             try {
-                System.loadLibrary(it)
+                Logger.i { "Loading $it" }
+                System.loadLibrary(it + "xsynth")
+                System.loadLibrary(it + "open_rhythm_jni")
                 return true
             } catch (e: Throwable) {
                 loadError = e

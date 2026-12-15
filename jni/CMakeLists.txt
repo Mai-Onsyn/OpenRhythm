@@ -100,3 +100,12 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY ${PLATFORM_DIR}
         RUNTIME_OUTPUT_DIRECTORY ${PLATFORM_DIR}
 )
+
+if (WIN32)
+    target_link_libraries(${PROJECT_NAME} PRIVATE "${PLATFORM_DIR}/xsynth.dll.lib")
+else()
+    target_link_libraries(${PROJECT_NAME} PRIVATE
+            "-L${PLATFORM_DIR}"
+            "-lxsynth"
+    )
+endif ()

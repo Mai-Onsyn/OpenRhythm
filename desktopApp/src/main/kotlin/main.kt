@@ -80,6 +80,7 @@ fun main() {
                         // Use BorderlessFullscreen utility
                         composeWindowRef.value?.let { BorderlessFullscreen.enter(it) }
                         isFullscreen.value = true
+                        Global.settings.WindowFullscreen = true
                     } else {
                         // EXIT FULLSCREEN: restore everything
                         composeWindowRef.value?.let { BorderlessFullscreen.exit(it) }
@@ -87,6 +88,7 @@ fun main() {
                         windowState.position = WindowPosition(savedX.value.dp, savedY.value.dp)
                         windowState.size = DpSize(savedWidth.value.dp, savedHeight.value.dp)
                         isFullscreen.value = false
+                        Global.settings.WindowFullscreen = false
                     }
                     true
                 } else if (it.type == KeyEventType.KeyDown) {
@@ -109,6 +111,14 @@ fun main() {
             // Capture ComposeWindow reference for fullscreen toggle
             val composeWindow = window as? androidx.compose.ui.awt.ComposeWindow
             composeWindowRef.value = composeWindow
+
+            // Restore fullscreen state from settings
+            LaunchedEffect(Unit) {
+                if (Global.settings.WindowFullscreen) {
+                    composeWindowRef.value?.let { BorderlessFullscreen.enter(it) }
+                    isFullscreen.value = true
+                }
+            }
 
             window.minimumSize = Dimension(480, 320)
             App()

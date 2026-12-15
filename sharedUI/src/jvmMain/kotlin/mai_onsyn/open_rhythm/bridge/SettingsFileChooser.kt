@@ -7,8 +7,15 @@ import java.io.File
 private const val SETTINGS_FILE_NAME = "settings.properties"
 
 fun settingsFile(): File {
-    val portable = portableSettingsFile()
     val userConfig = File(userConfigDirectory(), SETTINGS_FILE_NAME)
+
+    // On Windows, always use %APPDATA% so settings persist across installs
+    // and are not tied to the application directory.
+    if (System.getProperty("os.name").lowercase().contains("win")) {
+        return userConfig
+    }
+
+    val portable = portableSettingsFile()
 
     val chosen = when {
         portable == null -> File(System.getProperty("user.dir"), SETTINGS_FILE_NAME)

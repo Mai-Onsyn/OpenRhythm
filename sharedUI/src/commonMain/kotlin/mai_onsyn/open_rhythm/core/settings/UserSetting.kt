@@ -105,6 +105,8 @@ class UserSetting(
     var ShowDebugInfos          by st.observable("ShowDebugInfos",              false)
 
     // =====Performance=====
+    var WindowFullscreen        by st.observable("WindowFullscreen",        false)
+
     var WaterfallRenderingMode  by st.observable("WaterfallRenderingMode",      0)  // 0=cpu realtime; 1=cpu static; 2 gpu realtime
     var UploadAllVBOs           by st.observable("UploadAllVBOs",               true)
     var MaxMidiChannelSize      by st.observable("MaxMidiChannelSize",          512)

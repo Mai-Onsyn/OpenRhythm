@@ -26,6 +26,8 @@ expect fun registerGlobalKeyEventDispatcher(keyEventDispatcher: GlobalKeyEventDi
 
 expect fun setupMidiOutput(output: MidiOutput, name: String, context: Any)
 
+expect fun loadSf2Lazy(output: MidiOutput, sf2Path: String)
+
 expect fun closeMidiOutput(output: MidiOutput)
 
 expect fun createFontFamily(): FontFamily

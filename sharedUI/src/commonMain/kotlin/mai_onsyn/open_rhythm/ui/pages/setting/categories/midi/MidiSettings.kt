@@ -58,7 +58,8 @@ fun RefreshDeviceButton(
         onClick = {
             iconRotation += 360
             scope.launch {
-                Global.refreshMidiAccess()
+//                Global.refreshMidiAccess()
+//                Global.outputManager.refreshDevices()
                 onRefresh()
                 Logger.d { "Refreshed device list" }
             }

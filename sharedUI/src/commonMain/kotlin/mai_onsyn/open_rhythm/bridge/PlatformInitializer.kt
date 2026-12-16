@@ -24,8 +24,8 @@ expect suspend fun FileKit.pickFileWithPermission(): PlatformFile?
 
 expect fun registerGlobalKeyEventDispatcher(keyEventDispatcher: GlobalKeyEventDispatcher)
 
-expect fun setupMidiOutput(output: MidiOutput, name: String, context: Any)
+//expect fun setupMidiOutput(output: MidiOutput, name: String, context: Any)
 
-expect fun closeMidiOutput(output: MidiOutput)
+//expect fun closeMidiOutput(output: MidiOutput)
 
 expect fun createFontFamily(): FontFamily

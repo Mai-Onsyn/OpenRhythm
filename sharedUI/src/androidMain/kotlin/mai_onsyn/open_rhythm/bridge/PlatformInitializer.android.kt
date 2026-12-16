@@ -75,9 +75,10 @@ actual fun registerGlobalKeyEventDispatcher(keyEventDispatcher: GlobalKeyEventDi
     mai_onsyn.open_rhythm.bridge.keyEventDispatcher = keyEventDispatcher
 }
 
-actual fun setupMidiOutput(output: MidiOutput, name: String, context: Any) {}
+//actual fun setupMidiOutput(output: MidiOutput, name: String, context: Any) {}
+
 actual fun createFontFamily(): FontFamily {
     return FontFamily.Default
 }
 
-actual fun closeMidiOutput(output: MidiOutput) = output.close()
+//actual fun closeMidiOutput(output: MidiOutput) = output.close()

@@ -71,22 +71,22 @@ actual fun registerGlobalKeyEventDispatcher(keyEventDispatcher: GlobalKeyEventDi
     Logger.d { "Setup key event dispatcher for jvm window" }
 }
 
-actual fun setupMidiOutput(output: MidiOutput, name: String, context: Any) {
-    if (context is String && name == "Gervill") {
-        val file = File(context)
-        if (context.isNotBlank() && file.isFile) {
-            loadSoundbankToKtmidiOutput(output, file)
-        }
-    }
-}
+//actual fun setupMidiOutput(output: MidiOutput, name: String, context: Any) {
+//    if (context is String && name == "Gervill") {
+//        val file = File(context)
+//        if (context.isNotBlank() && file.isFile) {
+//            loadSoundbankToKtmidiOutput(output, file)
+//        }
+//    }
+//}
 
-actual fun closeMidiOutput(output: MidiOutput) {
-    getDeviceReflect(output)?.let {
-        it.unloadAllInstruments(it.defaultSoundbank)
-        it.close()
-    }
-    output.close()
-}
+//actual fun closeMidiOutput(output: MidiOutput) {
+//    getDeviceReflect(output)?.let {
+//        it.unloadAllInstruments(it.defaultSoundbank)
+//        it.close()
+//    }
+//    output.close()
+//}
 
 @OptIn(ExperimentalTextApi::class)
 actual fun createFontFamily(): FontFamily {

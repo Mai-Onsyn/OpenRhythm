@@ -6,12 +6,12 @@ import kotlinx.serialization.json.Json
 import mai_onsyn.open_rhythm.bridge.getMidiAccess
 import mai_onsyn.open_rhythm.core.midi.MidiPlayer2
 
-class OutputDeviceManager {
+class OutputDeviceManager(private val player: MidiPlayer2) {
     private val json = Json
     private var access: MidiAccess = getMidiAccess()
 
     private val devices: MutableList<MidiOutputDevice> = mutableListOf()
-    private val openedPort: MutableSet<MidiOutput> = mutableSetOf()
+    private val openedPort: MutableList<MidiOutput> = mutableListOf()
 
     suspend fun refreshDevices(enableList: List<String>, deviceConfigJsons: String) {
         closeAllDevices()
@@ -37,11 +37,36 @@ class OutputDeviceManager {
                             setupGervill(output!!, (config as OutputDeviceConfig.Gervill).soundFonts)
                         }
                     }
+                    openedPort.add(output!!)
                     return output!!
+                }
+
+                override fun closeOutputPort() {
+                    if (name == "Gervill") {
+                        output?.let { unloadGervill(it) }
+                    }
+                    super.closeOutputPort()
                 }
             })
         }
 
+        openEnabledDevices()
+    }
+
+    suspend fun enableDefaultCandidates() {
+        val candidates = listOf(
+            "Microsoft MIDI Mapper",
+            "Gervill",
+            "FluidSynth MIDI",
+            "XSynth"
+        )
+
+        val selected = candidates.firstNotNullOfOrNull { candidate ->
+            devices.firstOrNull { it.name == candidate }
+        } ?: devices.first()
+
+        closeAllDevices()
+        selected.enabled = true
         openEnabledDevices()
     }
 
@@ -51,6 +76,7 @@ class OutputDeviceManager {
                 it.openOutputPort()
             }
         }
+        player.setOutput(openedPort)
     }
 
     fun closeAllDevices() {
@@ -60,13 +86,10 @@ class OutputDeviceManager {
             }
         }
         openedPort.clear()
+        player.setOutput(openedPort)
     }
 
     fun getAllDevices(): List<MidiOutputDevice> { return devices }
-
-    fun updateToPlayer(player: MidiPlayer2) {
-        TODO()
-    }
 
     fun serializeEnabled(): List<String> {
         return devices.mapNotNull { device ->

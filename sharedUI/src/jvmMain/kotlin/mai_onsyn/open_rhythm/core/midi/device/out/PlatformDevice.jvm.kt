@@ -60,3 +60,10 @@ actual fun setupGervill(output: MidiOutput, soundFonts: List<String>) {
         }
     } else Logger.i { "Loaded ${files.size} SoundFonts" }
 }
+
+actual fun unloadGervill(output: MidiOutput) {
+    getDeviceReflect(output)?.let {
+        it.unloadAllInstruments(it.defaultSoundbank)
+        it.close()
+    }
+}

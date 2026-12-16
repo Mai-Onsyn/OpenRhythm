@@ -12,7 +12,7 @@ import mai_onsyn.open_rhythm.core.util.nanoAtTick
 import mai_onsyn.open_rhythm.core.util.tickAtNanoOffset
 
 class MidiPlayer2(
-    var midiOutput: MidiOutput? = null
+    var midiOutputs: List<MidiOutput> = mutableListOf()
 ) {
     enum class State { PLAYING, STOPPED, PAUSED, WAITING }
 
@@ -44,10 +44,10 @@ class MidiPlayer2(
 
     init { launchGuardThread() }
 
-    fun setOutput(output: MidiOutput?) {
+    fun setOutput(outputs: List<MidiOutput>) {
         stopPlayback()
         senderThread?.cancel()
-        this.midiOutput = output
+        this.midiOutputs = outputs
         launchGuardThread()
     }
 
@@ -232,7 +232,7 @@ class MidiPlayer2(
             for (msg in eventChannel) {
 //                val t0 = Time.nanos
                 try {
-                    midiOutput?.send(msg, 0, msg.size, 0)
+                    for (o in midiOutputs) o.send(msg, 0, msg.size, 0)
                 } catch (e: Exception) {
                     Logger.e { "Error while sending message: ${e.message}" }
                 }

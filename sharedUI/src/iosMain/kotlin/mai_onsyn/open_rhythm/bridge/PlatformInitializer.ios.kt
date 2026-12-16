@@ -44,9 +44,9 @@ actual fun registerGlobalKeyEventDispatcher(keyEventDispatcher: GlobalKeyEventDi
     Logger.w { "ios platform cannot register a global keyEvent handler" }
 }
 
-actual fun setupMidiOutput(output: MidiOutput, name: String, context: Any) {}
+//actual fun setupMidiOutput(output: MidiOutput, name: String, context: Any) {}
 
-actual fun closeMidiOutput(output: MidiOutput) = output.close()
+//actual fun closeMidiOutput(output: MidiOutput) = output.close()
 
 actual fun createFontFamily(): FontFamily {
     return FontFamily.Default

@@ -336,7 +336,12 @@ class MidiPlayer2(
                 } else {
                     currTickEvents.forEach {
                         ensureActive()
-                        eventChannel.trySend(it.event)
+                        try {
+                            eventChannel.send(it.event)
+                        } catch (e: Exception) {
+                            Logger.w { "Failed to send MIDI event: ${e.message}" }
+                            break
+                        }
                     }
                 }
             }

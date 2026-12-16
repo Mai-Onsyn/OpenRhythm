@@ -1,4 +1,4 @@
-package mai_onsyn.open_rhythm.core.midi.device
+package mai_onsyn.open_rhythm.core.midi.device.`in`
 
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType

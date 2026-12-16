@@ -1,4 +1,4 @@
-package mai_onsyn.open_rhythm.core.midi.device
+package mai_onsyn.open_rhythm.core.midi.device.`in`
 
 import co.touchlab.kermit.Logger
 import dev.atsushieno.ktmidi.MidiAccess

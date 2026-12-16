@@ -17,7 +17,7 @@ import mai_onsyn.open_rhythm.core.midi.MidiCCEvent
 import mai_onsyn.open_rhythm.core.midi.MidiPBEvent
 import mai_onsyn.open_rhythm.core.midi.MidiPCEvent
 import mai_onsyn.open_rhythm.core.midi.NoteEvent
-import mai_onsyn.open_rhythm.core.midi.device.MidiInputDevice
+import mai_onsyn.open_rhythm.core.midi.device.`in`.MidiInputDevice
 import kotlin.time.Duration.Companion.seconds
 
 

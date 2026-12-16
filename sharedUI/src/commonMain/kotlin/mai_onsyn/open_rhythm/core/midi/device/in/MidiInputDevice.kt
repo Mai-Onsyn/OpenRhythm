@@ -1,4 +1,4 @@
-package mai_onsyn.open_rhythm.core.midi.device
+package mai_onsyn.open_rhythm.core.midi.device.`in`
 
 import mai_onsyn.open_rhythm.core.midi.MidiEvent
 

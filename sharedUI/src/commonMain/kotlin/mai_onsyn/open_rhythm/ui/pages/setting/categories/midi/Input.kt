@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.dp
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.runBlocking
 import mai_onsyn.open_rhythm.bridge.Global
-import mai_onsyn.open_rhythm.core.midi.device.KeyboardVirtualMidiInputDevice
-import mai_onsyn.open_rhythm.core.midi.device.KtMidiInputDevice
+import mai_onsyn.open_rhythm.core.midi.device.`in`.KeyboardVirtualMidiInputDevice
+import mai_onsyn.open_rhythm.core.midi.device.`in`.KtMidiInputDevice
 import mai_onsyn.open_rhythm.ui.icons.ic_settings_input_svideo
 import mai_onsyn.open_rhythm.ui.modules.PrimaryOperationButton
 import mai_onsyn.open_rhythm.ui.modules.dialog.DialogPopup

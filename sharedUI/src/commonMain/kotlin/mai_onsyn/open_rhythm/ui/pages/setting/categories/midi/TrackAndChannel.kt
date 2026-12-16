@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.materialkolor.ktx.toHex
 import mai_onsyn.open_rhythm.bridge.Global
-import mai_onsyn.open_rhythm.core.midi.device.KeyboardVirtualMidiInputDevice
+import mai_onsyn.open_rhythm.core.midi.device.`in`.KeyboardVirtualMidiInputDevice
 import mai_onsyn.open_rhythm.ui.icons.ic_add
 import mai_onsyn.open_rhythm.ui.icons.ic_delete
 import mai_onsyn.open_rhythm.ui.icons.ic_flowchart

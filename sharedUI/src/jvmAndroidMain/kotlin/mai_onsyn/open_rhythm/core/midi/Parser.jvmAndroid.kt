@@ -10,6 +10,7 @@ actual fun parseMidi(
     bytes: ByteArray,
     path: String?
 ): Midi {
+//    return parseMidiKt(name, bytes, path)
     var midi: Midi? = null
     if (JNIStatus.loaded) midi = NativeUtils.parseMidiNative(
         bytes, name, path ?: "",

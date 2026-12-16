@@ -12,7 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import co.touchlab.kermit.Logger
 import mai_onsyn.open_rhythm.bridge.Global
-import mai_onsyn.open_rhythm.core.midi.device.KeyboardVirtualMidiInputDevice
+import mai_onsyn.open_rhythm.core.midi.device.`in`.KeyboardVirtualMidiInputDevice
 import mai_onsyn.open_rhythm.ui.modules.midi_flow.AppDefaultMidiKeyboard
 import mai_onsyn.open_rhythm.ui.utility.BindInputDeviceEvents
 import mai_onsyn.open_rhythm.ui.utility.str

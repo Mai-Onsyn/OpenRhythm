@@ -26,10 +26,10 @@ class XSynthMidiOutput : MidiOutput {
         length: Int,
         timestampInNanoseconds: Long
     ) {
-        if (mevent.size == 3)
-            sendEvent(handle, (mevent[0].toUInt() + (mevent[1].toUInt() shl 8) + (mevent[2].toUInt() shl 16)).toInt())
-        else if (mevent.size == 2)
-            sendEvent(handle, (mevent[0].toUInt() + mevent[1].toUInt() shl 8).toInt())
+        val status = mevent[offset].toInt() and 0xFF
+        val data1 = if (length > 1) mevent[offset + 1].toInt() and 0xFF else 0
+        val data2 = if (length > 2) mevent[offset + 2].toInt() and 0xFF else 0
+        sendEvent(handle, status or (data1 shl 8) or (data2 shl 16))
     }
 
     override val details: MidiPortDetails
@@ -55,6 +55,8 @@ class XSynthMidiOutput : MidiOutput {
     }
 
     fun loadSoundFont(path: String) = loadSoundFont(handle, path)
+
+    fun loadSoundFont(paths: List<String>) { TODO() }
 
     private external fun create(): Long     // -1 if failed
 

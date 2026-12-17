@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowInsetsControllerCompat
 import co.touchlab.kermit.Logger
 import io.kmpbits.splash.SplashActivity
+import kotlinx.coroutines.runBlocking
 import mai_onsyn.compose_gl.ComposeGL
 import mai_onsyn.compose_gl.config.AndroidSurfaceMode
 import mai_onsyn.open_rhythm.bridge.Global
@@ -56,6 +57,8 @@ class AppActivity: SplashActivity() {
     override fun onFinished() {
         initAndroid(this)
         LogManager.initialize()
+        runBlocking { Global.initializeOutputs() }
+
         ComposeGL.androidSurfaceMode = AndroidSurfaceMode.TextureView
         val maxMemory = Runtime.getRuntime().maxMemory()
         Logger.d { "Android max heap memory: $maxMemory" }

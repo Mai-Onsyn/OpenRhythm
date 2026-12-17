@@ -34,6 +34,14 @@ JNIEXPORT jboolean JNICALL Java_mai_1onsyn_open_1rhythm_natives_XSynthMidiOutput
 
 /*
  * Class:     mai_onsyn_open_rhythm_natives_XSynthMidiOutput
+ * Method:    loadSoundFonts
+ * Signature: (J[Ljava/lang/String;)Z
+ */
+JNIEXPORT jboolean JNICALL Java_mai_1onsyn_open_1rhythm_natives_XSynthMidiOutput_loadSoundFonts
+  (JNIEnv *, jobject, jlong, jobjectArray);
+
+/*
+ * Class:     mai_onsyn_open_rhythm_natives_XSynthMidiOutput
  * Method:    sendEvent
  * Signature: (JI)Z
  */

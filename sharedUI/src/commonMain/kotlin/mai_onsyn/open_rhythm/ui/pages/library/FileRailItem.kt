@@ -2,6 +2,7 @@ package mai_onsyn.open_rhythm.ui.pages.library
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -124,7 +125,7 @@ fun FileRailItem(
 
             IconButton(
                 onClick = { onEnterTrackEdit(target) },
-                shape = MaterialTheme.shapes.small,
+                shape = CircleShape,
                 modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
             ) {
                 Icon(

@@ -10,6 +10,7 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import co.touchlab.kermit.Logger
+import kotlinx.coroutines.runBlocking
 import mai_onsyn.compose_gl.ComposeGL
 import mai_onsyn.compose_gl.config.DesktopSurfaceMode
 import mai_onsyn.open_rhythm.bridge.Global
@@ -25,6 +26,8 @@ fun main() {
         ComposeGL.desktopSurfaceMode = DesktopSurfaceMode.SharedTexture
         Logger.i { "Using OpenGL rendering backend" }
     }
+
+    runBlocking { Global.initializeOutputs() }
 
     application {
         val pressedKey = remember { mutableSetOf<Key>() }

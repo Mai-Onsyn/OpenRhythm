@@ -44,8 +44,8 @@ class UserSetting(
     var EnableOutputMidiPCEvent     by st.observable("EnableOutputMidiPCBEvent",    true)
     var EnableOutputMidiPBEvent     by st.observable("EnableOutputMidiPCBEvent",    true)
     var GervillSF2Path              by st.observable("GervillSF2Path",              "")
-    val OutputDeviceIDs             by st.list("OutputDeviceIDs",               mutableListOf(), String.serializer())
-    val OutputDeviceConfigs         by st.observable("OutputDeviceConfigs",         "{}")
+    val outputDeviceIDs             by st.list("outputDeviceIDs",               mutableListOf(), String.serializer())
+    var OutputDeviceConfigs         by st.observable("OutputDeviceConfigs",         "{}")
 
     // =====MIDI Track=====
     val trackColors             by st.list("TrackColors",               TrackColorDefaults.colors(), ColorSerializer())

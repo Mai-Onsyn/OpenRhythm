@@ -24,13 +24,13 @@ actual fun setupGervill(output: MidiOutput, soundFonts: List<String>) {
     val files = soundFonts.mapNotNull { path ->
         val file = File(path)
         if (!file.exists()) {
-            Logger.w { "SoundFont $path does not exist" }
+            Logger.w { "Soundfont $path does not exist" }
             return@mapNotNull null
         }
         file
     }
     if (files.isEmpty()) {
-        Logger.e { "No available SoundFonts to load" }
+        Logger.e { "No available soundfonts to load" }
         return
     }
     if (!device.isOpen) device.open()
@@ -44,7 +44,7 @@ actual fun setupGervill(output: MidiOutput, soundFonts: List<String>) {
         try {
             val soundbank = MidiSystem.getSoundbank(file)
             val success = device.loadAllInstruments(soundbank)
-            Logger.i { "SoundFont \"${file.absolutePath}\" loaded: $success, internal instruments count: ${device.loadedInstruments.size}" }
+            Logger.i { "Soundfont \"${file.absolutePath}\" loaded: $success, internal instruments count: ${device.loadedInstruments.size}" }
             if (!success) failed.add(file)
         } catch (e: Exception) {
             Logger.e(e) { "Failed to load soundbank: ${file.absolutePath}" }
@@ -58,7 +58,7 @@ actual fun setupGervill(output: MidiOutput, soundFonts: List<String>) {
                 failed.forEach { append("\n${it.absolutePath}") }
             }.toString()
         }
-    } else Logger.i { "Loaded ${files.size} SoundFonts" }
+    } else Logger.i { "Loaded ${files.size} soundfonts" }
 }
 
 actual fun unloadGervill(output: MidiOutput) {

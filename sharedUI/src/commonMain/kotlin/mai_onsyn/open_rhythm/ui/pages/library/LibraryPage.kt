@@ -80,9 +80,9 @@ fun LibraryPage(
             var showNewFolderPopup by remember { mutableStateOf(false) }
             var newFolderName by remember { mutableStateOf("") }
             var newFolderDir by remember { mutableStateOf("") }
+            val scope = rememberCoroutineScope()
             Button(
                 onClick = {
-                    val scope = CoroutineScope(Dispatchers.Default)
                     scope.launch {
                         FileKit.pickDirectoryWithPermission()?.let {
                             newFolderName = it.nameWithoutExtension

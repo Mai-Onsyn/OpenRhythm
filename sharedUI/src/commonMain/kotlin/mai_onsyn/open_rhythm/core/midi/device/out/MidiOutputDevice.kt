@@ -9,9 +9,12 @@ abstract class MidiOutputDevice(
     val id: String,
     val type: DeviceType,
     var enabled: Boolean,
-    var config: OutputDeviceConfig
+    var config: OutputDeviceConfig,
 ) {
     protected var output: MidiOutput? = null
+
+    var opened: Boolean = false
+        protected set
 
     enum class DeviceType {
         INTERNAL, EXTERNAL
@@ -22,6 +25,7 @@ abstract class MidiOutputDevice(
     open fun closeOutputPort() {
         output?.close()
         output = null
+        opened = false
     }
 
 }

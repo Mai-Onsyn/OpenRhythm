@@ -47,8 +47,10 @@ object JNIStatus {
         return try {
             val resourcesDir = System.getProperty("compose.application.resources.dir")
             if (resourcesDir != null) {
+                System.load(File(resourcesDir, System.mapLibraryName("xsynth")).absolutePath)
                 System.load(File(resourcesDir, System.mapLibraryName("open_rhythm_jni")).absolutePath)
             } else {
+                System.loadLibrary("xsynth")
                 System.loadLibrary("open_rhythm_jni")
             }
             true

@@ -1,10 +1,6 @@
 package mai_onsyn.open_rhythm.bridge
 
 import co.touchlab.kermit.Logger
-import dev.atsushieno.ktmidi.MidiAccess
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.runBlocking
 import mai_onsyn.open_rhythm.core.midi.MidiFileLoader
 import mai_onsyn.open_rhythm.core.midi.MidiPlayer2
 import mai_onsyn.open_rhythm.core.midi.device.`in`.KeyboardVirtualMidiInputDevice
@@ -18,7 +14,7 @@ import mai_onsyn.open_rhythm.ui.pages.setting.categories.key_map.toMappingMap
 object Global {
     val settings: UserSetting = UserSetting(createSetting())
     var midiAccess = getMidiAccess()
-    val player: MidiPlayer2 = MidiPlayer2()
+    val player: MidiPlayer2 = MidiPlayer2().apply { this.init() }
     val outputManager: OutputDeviceManager = OutputDeviceManager(player)
     val globalKeyEventDispatcher: GlobalKeyEventDispatcher = GlobalKeyEventDispatcher()
     val fileLoader = MidiFileLoader()
@@ -51,8 +47,16 @@ object Global {
                 settings.enabledMidiInputDeviceList.remove(name)
             }
         }
+    }
 
-        runBlocking(Dispatchers.IO) { outputManager.refreshDevices(settings.OutputDeviceIDs, settings.OutputDeviceConfigs) }
+    suspend fun initializeOutputs() {
+        outputManager.refreshDevices(
+            settings.outputDeviceIDs,
+            settings.OutputDeviceConfigs
+        )
+        if (settings.outputDeviceIDs.isEmpty()) {
+            outputManager.openDefaultCandidates()
+        }
     }
 
 //    fun refreshMidiAccess() {

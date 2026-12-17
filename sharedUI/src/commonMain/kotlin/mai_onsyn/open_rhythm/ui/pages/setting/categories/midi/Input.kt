@@ -76,8 +76,8 @@ fun MidiInputSettings() {
                         DeviceRow(
                             id = "OpenRhythm",
                             name = virtualKeyboard,
-                            initial = Global.midiInputDevices.contains(virtualKeyboard),
-                            onChecked = {
+                            checked = Global.midiInputDevices.contains(virtualKeyboard),
+                            onCheckedChange = {
                                 if (it) {
                                     Global.midiInputDevices[virtualKeyboard] = KeyboardVirtualMidiInputDevice(
                                         Global.globalKeyEventDispatcher,
@@ -91,7 +91,8 @@ fun MidiInputSettings() {
                                     Global.settings.enabledMidiInputDeviceList.remove(virtualKeyboard)
                                     Logger.i { "Closed MIDI input device: Virtual Keyboard" }
                                 }
-                            }
+                            },
+                            editor = {}
                         )
 
                         inputs.forEach { input ->
@@ -101,8 +102,8 @@ fun MidiInputSettings() {
                             DeviceRow(
                                 id = id,
                                 name = name,
-                                initial = Global.midiInputDevices.contains(id),
-                                onChecked = {
+                                checked = Global.midiInputDevices.contains(id),
+                                onCheckedChange = {
                                     if (it) {
                                         Global.midiInputDevices[id] = KtMidiInputDevice(input, Global.midiAccess)
                                         Global.settings.enabledMidiInputDeviceList.add(name)
@@ -113,7 +114,8 @@ fun MidiInputSettings() {
                                         Global.settings.enabledMidiInputDeviceList.remove(name)
                                         Logger.i { "Closed MIDI input device: $name" }
                                     }
-                                }
+                                },
+                                editor = {}
                             )
                         }
                     }
@@ -123,9 +125,9 @@ fun MidiInputSettings() {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
-                        val coroutineScope = rememberCoroutineScope()
+//                        val coroutineScope = rememberCoroutineScope()
                         RefreshDeviceButton(
-                            scope = coroutineScope,
+//                            scope = coroutineScope,
                             onRefresh = { inputs = Global.midiAccess.inputs.toList() }
                         )
                         PrimaryOperationButton(str(Res.string.set_midiClose), { showDialog = false })
@@ -158,53 +160,6 @@ fun MidiInputSettings() {
                 description = str(Res.string.set_midiPBEventsDescription),
                 initial = Global.settings.EnableInputMidiPBEvent,
                 onToggled = { Global.settings.EnableInputMidiPBEvent = it }
-            )
-        }
-    }
-}
-
-@Composable
-private fun DeviceRow(
-    id: String,
-    name: String,
-    initial: Boolean,
-    onChecked: (Boolean) -> Unit
-) {
-    Surface(
-        onClick = {},
-        color = Color.Transparent,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row {
-                Text(
-                    text = "$id: ",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(end = 16.dp)
-                )
-            }
-
-            var checked by remember { mutableStateOf(initial) }
-            Checkbox(
-                checked = checked,
-                onCheckedChange = {
-                    checked = it
-                    onChecked(it)
-                }
             )
         }
     }

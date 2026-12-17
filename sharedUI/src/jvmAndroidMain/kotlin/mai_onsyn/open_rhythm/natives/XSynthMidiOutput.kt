@@ -56,13 +56,15 @@ class XSynthMidiOutput : MidiOutput {
 
     fun loadSoundFont(path: String) = loadSoundFont(handle, path)
 
-    fun loadSoundFont(paths: List<String>) { TODO() }
+    fun loadSoundFonts(paths: List<String>) = loadSoundFonts(handle, paths.toTypedArray())
 
     private external fun create(): Long     // -1 if failed
 
     private external fun destroy(handle: Long): Boolean
 
     private external fun loadSoundFont(handle: Long, path: String): Boolean
+
+    private external fun loadSoundFonts(handle: Long, paths: Array<String>): Boolean
 
     private external fun sendEvent(handle: Long, raw: Int): Boolean
 }

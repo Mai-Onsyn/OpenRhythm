@@ -1,6 +1,8 @@
 package mai_onsyn.open_rhythm.natives
 
 import co.touchlab.kermit.Logger
+import mai_onsyn.open_rhythm.bridge.Platform
+import mai_onsyn.open_rhythm.bridge.PlatformInfos
 import java.io.File
 
 object JNIStatus {
@@ -11,9 +13,18 @@ object JNIStatus {
 
     init {
         loaded = true
-        if (!loadForRelease()) {
-            if (!loadForDev()) {
+
+        if (PlatformInfos.platform == Platform.Android) {
+            if (!loadForRelease()) {
                 loaded = false
+            }
+        } else {
+            Logger.i { "Loading libraries for release." }
+            if (!loadForRelease()) {
+                Logger.i { "Failed to load jni library in release environment, trying development" }
+                if (!loadForDev()) {
+                    loaded = false
+                }
             }
         }
 
@@ -25,20 +36,18 @@ object JNIStatus {
     }
 
     private fun loadForDev(): Boolean {
-        val paths = listOf(
-            "../jni/binaries/windows-x64/",
-            "../jni/binaries/linux-x64/",
-            "../jni/binaries/macos-x64/"
-        )
-        paths.forEach {
-            try {
-                Logger.i { "Loading $it" }
-                System.loadLibrary(it + "xsynth")
-                System.loadLibrary(it + "open_rhythm_jni")
-                return true
-            } catch (e: Throwable) {
-                loadError = e
-            }
+        val dir = when (PlatformInfos.platform) {
+            Platform.Windows -> "windows-x64"
+            Platform.Linux -> "linux-x64"
+            Platform.macOS -> "macos-x86"
+            else -> "UNKNOWN"
+        }
+        try {
+            System.loadLibrary("../jni/binaries/$dir/xsynth")
+            System.loadLibrary("../jni/binaries/$dir/open_rhythm_jni")
+            return true
+        } catch (e: Throwable) {
+            loadError = e
         }
         return false
     }
